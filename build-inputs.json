@@ -1,0 +1,438 @@
+{
+  "backups/installed-camera1.apk": {
+    "bytes": 224390890,
+    "sha256": "e8e2e54b9f436954a83c1dcf335f0e23e5217f84588986dfb9e6af9529b55d41"
+  },
+  "host-dex/classes.dex": {
+    "bytes": 4687900,
+    "sha256": "e31e2e59a64f5a572e0ddc21cfb89a1faa1114fe7b6ea4da3618523fd742a957"
+  },
+  "host-dex/classes10.dex": {
+    "bytes": 2282768,
+    "sha256": "b025a318de0fd3bc69723f0f724378761a4300b7d3e80301e39ea1a025f6539a"
+  },
+  "host-dex/classes11.dex": {
+    "bytes": 2196688,
+    "sha256": "4cc2b6eb034b3d2fa9726a40125b55674e3f3afac8d0ed6bddc7d9160c11f8a9"
+  },
+  "host-dex/classes12.dex": {
+    "bytes": 3629156,
+    "sha256": "792d7f24bc155cfb9937cf574d3f1687bf25cf0caf9cbc4731291f3c414830c8"
+  },
+  "host-dex/classes13.dex": {
+    "bytes": 1868840,
+    "sha256": "0ce0b00b31b33676095b162bf02ce6190b8e6c107496e54e717e664e86a6c2f2"
+  },
+  "host-dex/classes14.dex": {
+    "bytes": 2138212,
+    "sha256": "ced70b66b8960bb6bc2a6b6a9f2febd79a8a7b7bd94c2d01c72e675d9919bbbf"
+  },
+  "host-dex/classes15.dex": {
+    "bytes": 4788884,
+    "sha256": "c1bf4c4750e95b579c211fd939a4633ebaebf5ed7cd8601c91bd56d60b97c950"
+  },
+  "host-dex/classes16.dex": {
+    "bytes": 1903236,
+    "sha256": "d548f0c314bf226789bd07d36a45a7acf9c4e54d6c010532e4441f65ccecc50a"
+  },
+  "host-dex/classes17.dex": {
+    "bytes": 1684444,
+    "sha256": "b6421d59ae9cb30d18112fbffc1aaca90e44874eeaac66bb7f425abb926eee1e"
+  },
+  "host-dex/classes18.dex": {
+    "bytes": 1697072,
+    "sha256": "b9cf15ecff52af51ac04e94e8da98bb5e644482f73b7cd770bb30fdca9c22010"
+  },
+  "host-dex/classes19.dex": {
+    "bytes": 1673552,
+    "sha256": "8fd9fe0de9342607f0777634903a28c9dd9f72b5bae959ed4082e82708d14bdf"
+  },
+  "host-dex/classes2.dex": {
+    "bytes": 2808272,
+    "sha256": "ac4aa8d7f91403a15e55dbc5eb1c6f267e4c6f3121930f0cc3fad713cebe5513"
+  },
+  "host-dex/classes20.dex": {
+    "bytes": 1543076,
+    "sha256": "778bea155c460fa8b72c84cf9ef9184c45819753023c04e4fffb904c15d78129"
+  },
+  "host-dex/classes21.dex": {
+    "bytes": 1671168,
+    "sha256": "ed13a50634594e8e62c0d0232d8d219f9d13f7c3af4aae0aad7e3336f46700ba"
+  },
+  "host-dex/classes22.dex": {
+    "bytes": 1709872,
+    "sha256": "8f4a2b21f9b5d052b7ffe6633b68b6f63fcd33ab134a5707deed98a523420419"
+  },
+  "host-dex/classes23.dex": {
+    "bytes": 3300984,
+    "sha256": "13c4b899b3d0ae2d394f5f8f5e7c2fd70ad5fb4331bfb119c697871208e095d2"
+  },
+  "host-dex/classes24.dex": {
+    "bytes": 1680972,
+    "sha256": "0ec99d2ef20fc08e1f34e760ea3b6dad26fd6fc95bcb111f4699f4afbac03078"
+  },
+  "host-dex/classes25.dex": {
+    "bytes": 1674116,
+    "sha256": "b5760ae3cb7668cc215e0af2897109823f0b9e0272dde7a7aae5ba67a05303f5"
+  },
+  "host-dex/classes26.dex": {
+    "bytes": 2034592,
+    "sha256": "3cffd338d37d34626d5449f56f973be43b786d435192d673418669e3062c8daa"
+  },
+  "host-dex/classes27.dex": {
+    "bytes": 2452940,
+    "sha256": "cef38dd0386380c3714b6cedcddfc79df9e295c801a41bff94e2d97918fd907d"
+  },
+  "host-dex/classes28.dex": {
+    "bytes": 1863216,
+    "sha256": "a025f1c20a1c67ccda6f43ea5e939b9f3046628cd42ff750a90f30b9364fd720"
+  },
+  "host-dex/classes29.dex": {
+    "bytes": 3208480,
+    "sha256": "77f466343eab3c3d86e7f985c19729009c46a31b57ae9eef0e86fd24b87e57fc"
+  },
+  "host-dex/classes3.dex": {
+    "bytes": 1887776,
+    "sha256": "5af79bfb0128f799876761891d9db5a7eab2f4bce107f7b5cf02ce5b1ac804a4"
+  },
+  "host-dex/classes30.dex": {
+    "bytes": 3224484,
+    "sha256": "144f843ec46682c89c12b72b90254c19ebc16fb8315167c6d57a8f098fb04b18"
+  },
+  "host-dex/classes31.dex": {
+    "bytes": 6804788,
+    "sha256": "aa380c7a2a72d3a1372302f639d4a79d8826f0c79c419c80fb0b9934d83ce571"
+  },
+  "host-dex/classes32.dex": {
+    "bytes": 5561460,
+    "sha256": "0f9562c5e1b9c11898012cc7e747b759a3876a6701a427ea0aa65a33015f904b"
+  },
+  "host-dex/classes33.dex": {
+    "bytes": 2958160,
+    "sha256": "5f4faec084a8a784ec4c5f92084c6f799136775f23d8d4d75cd5e78d253b304b"
+  },
+  "host-dex/classes34.dex": {
+    "bytes": 2214308,
+    "sha256": "78b3ece522da692d24577794d05cc1417192a492bae90260476f22da281ab767"
+  },
+  "host-dex/classes35.dex": {
+    "bytes": 2285064,
+    "sha256": "285593aa7cffb8d4c54bb718f7b32c0b4a0d9be2361c23fe6e5aa0106c77a13f"
+  },
+  "host-dex/classes36.dex": {
+    "bytes": 2050244,
+    "sha256": "0cf3d18b8210146506316fe11851179c140825dc38a4f03bd880d2e9f43d06c5"
+  },
+  "host-dex/classes37.dex": {
+    "bytes": 8504,
+    "sha256": "c2bf24b1a5ad6dea9414f50789840db5f90c86c274292d48a76c5d75e21cb808"
+  },
+  "host-dex/classes38.dex": {
+    "bytes": 5246796,
+    "sha256": "dc2c4c10b97a19770b86382a965b142217bfb2aa1bf66222dfefd808952d8a08"
+  },
+  "host-dex/classes39.dex": {
+    "bytes": 2005524,
+    "sha256": "fcd3211708e2643deab66e0725a20fb56a6ca3198aebf85ca9e128295c52490a"
+  },
+  "host-dex/classes4.dex": {
+    "bytes": 2082800,
+    "sha256": "11024c355abdd979ef9d94bdd7e353549e8bb771b42ad209e60a4462f9b0d7dc"
+  },
+  "host-dex/classes40.dex": {
+    "bytes": 10330212,
+    "sha256": "8c85b6610a7f144fdfe34127b6b928f2abc14ab2959facc6084c5e62226268ed"
+  },
+  "host-dex/classes41.dex": {
+    "bytes": 29528,
+    "sha256": "40d8e5d2de19e6f1e5ae1eaaa03a653f28f55fc9d3c642c76eb936614c834981"
+  },
+  "host-dex/classes42.dex": {
+    "bytes": 2941520,
+    "sha256": "93b388324d579a5e578409ef00154b3fa6a7e7dc23d85e1b9fcf370a762b57e0"
+  },
+  "host-dex/classes44.dex": {
+    "bytes": 38508,
+    "sha256": "059b059ff88c31ff01dd7edb300346f22c4bdbc08e26e02417cded507ff2b454"
+  },
+  "host-dex/classes5.dex": {
+    "bytes": 2767756,
+    "sha256": "0c57209086354a8c36d53222bc1622bbc69290ae931b4ddd50c9801f74b00bfd"
+  },
+  "host-dex/classes6.dex": {
+    "bytes": 2080296,
+    "sha256": "d7688e2530024c7e6c4517957a1ab0708c3fc7b5897397c2e530e1508e1a8bf5"
+  },
+  "host-dex/classes7.dex": {
+    "bytes": 2796452,
+    "sha256": "502c764aa08ddc80baca897c151bb7321a2c31447b88bca1323dfa9f5670c4a8"
+  },
+  "host-dex/classes8.dex": {
+    "bytes": 2008812,
+    "sha256": "90ccdcce7ae7a4398181f1c9cdcedf3822d69311a7b4006fc28231ffc3a4d88a"
+  },
+  "host-dex/classes9.dex": {
+    "bytes": 1899984,
+    "sha256": "4056086bdc488fe0dcb3aa4668bb905c6e458bbd162ff6281428d537a081b060"
+  },
+  "port-libs/libAPSClient-alog-jni.so": {
+    "bytes": 345992,
+    "sha256": "b3c60f0d731c8ff4475a3053bc282c31a5ce97b59e72356974c6804abff00131"
+  },
+  "port-libs/libAPSClient-jni.so": {
+    "bytes": 1111808,
+    "sha256": "f108594528f2c191d2ce59165d20335415d87233fd1d681625897058e7414047"
+  },
+  "port-libs/libApsFaceBeautyPreviewJni.so": {
+    "bytes": 505536,
+    "sha256": "efca7a0ac79957d03de8b381f559a98dc53b13a7d8a6e6ee6f54e89b107cc30f"
+  },
+  "port-libs/libApsTiltShifPreviewJni.so": {
+    "bytes": 7360,
+    "sha256": "5b25008704781067421bde7f2d1402c2ac82d196c7f30f1b877a3d5c03696950"
+  },
+  "port-libs/libColorMark.so": {
+    "bytes": 129000,
+    "sha256": "1dde333e3117a3a3c1e3f9a127b8d6b564b5f0108dcdbdb4af66c48e0a00ff4c"
+  },
+  "port-libs/libCombineLut.so": {
+    "bytes": 429512,
+    "sha256": "b40ce6ea58429abfd28c20647331db482903a2f61eba160b1a06f5952384c385"
+  },
+  "port-libs/libCombineLutJni.so": {
+    "bytes": 9928,
+    "sha256": "f4546b83fcaf6a5228ebd74dd6b7fddaf561516ef41afd7eb30af39def7f2f7c"
+  },
+  "port-libs/libFormatConverter.so": {
+    "bytes": 934232,
+    "sha256": "879532f7b2826541bae1e5cd70e2f6fbad11ac791658970607f3959a61d911f9"
+  },
+  "port-libs/libGradienterNativeLib.so": {
+    "bytes": 10080,
+    "sha256": "2ae9f3235657797f306be28610b94a0690f737d7378fe4f1d6919f578519b328"
+  },
+  "port-libs/libIccProfileJni.so": {
+    "bytes": 353368,
+    "sha256": "2b28a31a5c35c4cd78926f05c6abf19b36f8667b33c10b25c68d5b38700d3080"
+  },
+  "port-libs/libJniMetaTransform.so": {
+    "bytes": 1067608,
+    "sha256": "8a58bf9211f4e33df966bb52427ec8753147f8acad380a8bb9401cc9d3564c85"
+  },
+  "port-libs/libNativeWindowJNI.so": {
+    "bytes": 7496,
+    "sha256": "461a4889e0b394bd0b119567f57d990fe11101becde94fd5fd3343acef2a1c72"
+  },
+  "port-libs/libOPAlgoCamResize.so": {
+    "bytes": 670232,
+    "sha256": "4e896893decabe4b2e5e9492e792d0fcf1d2281cc3647ea65047965860ab58d9"
+  },
+  "port-libs/libOplusStringJNI.so": {
+    "bytes": 350712,
+    "sha256": "ef4bdf1d49e98b308689084c59d07140a248eeb2534a498212449923563a1b92"
+  },
+  "port-libs/libSplashBufferUtils.so": {
+    "bytes": 12728,
+    "sha256": "cc1014cec119ffc81c307793c93d19d29a1ae708848b0186a02ffb13c0f08056"
+  },
+  "port-libs/libTiltShiftPre.so": {
+    "bytes": 796760,
+    "sha256": "77806337588556dc638a4f49fd06840e2f173cfa57b6a9a9f6fd347227efe4e5"
+  },
+  "port-libs/libWaterMark-Jni.so": {
+    "bytes": 4071600,
+    "sha256": "164cb91c1628859e13681a5f94ff2375396e5ab76e74339ebc6dfc27042df75a"
+  },
+  "port-libs/libYuvUtil.so": {
+    "bytes": 67536,
+    "sha256": "e4e542765d7d4339a6e3273c33e373f22f5ef7a6152e7984628441f5a6c94399"
+  },
+  "port-libs/libaiunit_sdk_core.so": {
+    "bytes": 12816,
+    "sha256": "7cc75f72316890df7cab523796c6b1796824293060b58121e677800ac6c3e840"
+  },
+  "port-libs/libarcsoft_gpuvideobokeh_advanced.so": {
+    "bytes": 198736,
+    "sha256": "ea72b89ea0406a2432b0536c4176c205025d122b2c485106e8cffeebe93e7be3"
+  },
+  "port-libs/libbarhopper_v3.so": {
+    "bytes": 4946720,
+    "sha256": "ec09597e9eb3aee0eb55ae3366da0d4ba416f5aa35a1af0b3811f50ff46743a1"
+  },
+  "port-libs/libc++.so": {
+    "bytes": 742416,
+    "sha256": "4aca31e15fca0bdfdf4a93e54d657725e968e90435e40f044978ad624fa8c887"
+  },
+  "port-libs/libc++_shared.so": {
+    "bytes": 1292896,
+    "sha256": "c38211782fe33988759c511ceee7f8b8d267765f70618f5952dca1669633dcf8"
+  },
+  "port-libs/libcolor_select.so": {
+    "bytes": 11832,
+    "sha256": "ce4bc2dc064db6e174be4222790df1c4c553c5bfbb32b02a7fb1c772044ec95a"
+  },
+  "port-libs/libempty.so": {
+    "bytes": 3888,
+    "sha256": "6fb36be7ebb0a3bb521496f6647be9dcd0beb0ef49ed2a0394adebd7fa12e436"
+  },
+  "port-libs/libexif-jpeg-aps.so": {
+    "bytes": 261816,
+    "sha256": "bd4d4f85b2fc01a1e1e404921eeb915b4009bad4249ae744c1f0c8161937cb69"
+  },
+  "port-libs/libffmpeg.so": {
+    "bytes": 8747288,
+    "sha256": "2d378fceb56ebbc4327f8ff4e767adbccd11687596226342b969f5a22962e528"
+  },
+  "port-libs/libffmpegJNI.so": {
+    "bytes": 934096,
+    "sha256": "9b721bf43b2864bc06a6835de5c7293957987155e9e8271cc41693c279409e4e"
+  },
+  "port-libs/libgallery_fileextender.so": {
+    "bytes": 997576,
+    "sha256": "a808a00f94cd1a2cfc23a01e30340f6883d0c04aa385b9cacd9dde71e8307bfa"
+  },
+  "port-libs/libgav1JNI.so": {
+    "bytes": 1354000,
+    "sha256": "a319095593b5d12927d96b857b9ac924e90599e0373b421a6e297d8d980479b5"
+  },
+  "port-libs/libimage-native-lib.so": {
+    "bytes": 109624,
+    "sha256": "8dcbc6f1acce0a008a231c87260b62abcc3ddb83e971eda71f825141c2e507b1"
+  },
+  "port-libs/libjl_ota_auth.so": {
+    "bytes": 14536,
+    "sha256": "ee6cd4beeabfac3b72024eb53e03ffca3723a7889adffabbab40ad7aab5670a9"
+  },
+  "port-libs/libjpeg.so": {
+    "bytes": 296728,
+    "sha256": "8a72c43bf3784cc87a0c69fe0cf5b6589f0258c9b767497d0ca5e549c393bcc5"
+  },
+  "port-libs/liblibBufferUtils.so": {
+    "bytes": 404160,
+    "sha256": "039176ce1298fd985940a876fc8c82629aac5f23625595882639e884aa624477"
+  },
+  "port-libs/liblibCommonUtils.so": {
+    "bytes": 7128,
+    "sha256": "a1ba4de3da36dff29b3b616f03d39b66fd48ce887fe22ff6c7cedc205160e3cf"
+  },
+  "port-libs/liblicense-checker-jni.so": {
+    "bytes": 215120,
+    "sha256": "e6d1f82000c70e9cd0cd733bec3d480b8a57a17e84f939461f749b8134c05988"
+  },
+  "port-libs/libmedia_breakpad_jni.so": {
+    "bytes": 1034384,
+    "sha256": "8c6fd0b025c309cda96f97d3ac5c54892342d54c1ea4ac3ec0abca7dfd7bb2a0"
+  },
+  "port-libs/libmmkv.so": {
+    "bytes": 458448,
+    "sha256": "b4d9cf70050305bf82d6db14fd2c4fc9929559bf1527f8fc6d62b91470d70a8b"
+  },
+  "port-libs/libmpbase.so": {
+    "bytes": 5184,
+    "sha256": "f7d3d00a245a5c4619944228046a350e840161f2d00d6addeee4603607a80ae9"
+  },
+  "port-libs/libnaiveEngine.so": {
+    "bytes": 1309784,
+    "sha256": "4b4d83e21ab9fbeb26bb7e681d5fdc584adff11125132bdebc8889e869683953"
+  },
+  "port-libs/libopencv_java4.so": {
+    "bytes": 18545488,
+    "sha256": "0107988932251f9a5c2107f3d1f88789340ca63934dba3e9e7b3ca32f8d3b57b"
+  },
+  "port-libs/libpreview_show.so": {
+    "bytes": 210856,
+    "sha256": "2303093e09a1901a9605619ff14f44e73ae9b202bdc0c8c0053d46a017a9a958"
+  },
+  "port-libs/librtmp-jni.so": {
+    "bytes": 87824,
+    "sha256": "275adb0f2b44e3d1c087c56cd81f0624acc80c6d7ea07b6ef0bffef6009af8bc"
+  },
+  "port-libs/libscan_engine_decode.so": {
+    "bytes": 3977360,
+    "sha256": "1d8906d708c5519344cbd0c986e8e0ee2d267eb28220877c4132bbe75052298a"
+  },
+  "port-libs/libsingle_camera_bokeh2_native.so": {
+    "bytes": 1026248,
+    "sha256": "77a637039b98cccdbcbdd7c9316e14ed16c8b8cf9ef0d1fcc47b4fbb306c3773"
+  },
+  "port-libs/libsingle_camera_bokeh_native.so": {
+    "bytes": 1143600,
+    "sha256": "dc66f87870257c0493cd25bc7d4ffda80199901d71afa068bd9bedea0813feae"
+  },
+  "port-libs/libtensorflowlite.so": {
+    "bytes": 3139672,
+    "sha256": "492fe763d2118bd21b291bbc018dae52eab2b242561f2522b0c5ce3f5f68eb50"
+  },
+  "port-libs/libwatermark_photo.so": {
+    "bytes": 1419528,
+    "sha256": "6767e618776fc0c4559c1f76c4fdeb8caeabf8640d5498ddcad1b98f0deb5e17"
+  },
+  "port-libs/vendor.oplus.hardware.cameraextension-V1-ndk.so": {
+    "bytes": 52448,
+    "sha256": "2770361dabab1be374494627cee6f5fde06f7190acd14edf7947716ce85261ef"
+  },
+  "port-libs/vendor.oplus.hardware.cameraextension@1.0.so": {
+    "bytes": 102128,
+    "sha256": "e444f512a7fd6eecf54b0929df916f98e7c2a84abedefc4731e8b0be2ddaa9d2"
+  },
+  "port-libs/vendor.oplus.hardware.virtual_device.camera.manager@1.0.so": {
+    "bytes": 468016,
+    "sha256": "c9ca69b0fde2fe94d67ae2071953a623405971cc59b3bec1c41faf14b58fe9f8"
+  },
+  "r8.jar": {
+    "bytes": 49959183,
+    "sha256": "900dfbc649519969fc5a4c7520d6b7355338e565fa1249874e0190b8d61b1199"
+  },
+  "tools/antlr-3.5.2.jar": {
+    "bytes": 1153819,
+    "sha256": "5ac36c2acfb0a0f3d37dafe20b5b570f2643e2d000c648d44503c2738be643df"
+  },
+  "tools/antlr-runtime-3.5.2.jar": {
+    "bytes": 167761,
+    "sha256": "ce3fc8ecb10f39e9a3cddcbb2ce350d272d9cd3d0b1e18e6fe73c3b9389c8734"
+  },
+  "tools/failureaccess-1.0.1.jar": {
+    "bytes": 4617,
+    "sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26"
+  },
+  "tools/guava-31.1-android.jar": {
+    "bytes": 2785359,
+    "sha256": "32ac2ed709d96d278b5d2e3e5cea178fa4939939c525fb647532f013308db309"
+  },
+  "tools/hiddenapibypass-6.2.aar": {
+    "bytes": 18831,
+    "sha256": "dcdbd6fc8f70d722b06700cbe30888ded5d329bc3088d3ad92deddbdc8895db3"
+  },
+  "tools/hiddenapibypass.jar": {
+    "bytes": 19584,
+    "sha256": "72ac984da7629f68e396c6fe54956cf71a05aa0834467cd592deeca72b2d6d8f"
+  },
+  "tools/jcommander-1.64.jar": {
+    "bytes": 65585,
+    "sha256": "156be736199c990321d9ff77090b199629cfc9865e2d6c13f7cd291bb1641817"
+  },
+  "tools/jsr305-3.0.2.jar": {
+    "bytes": 19936,
+    "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+  },
+  "tools/smali-3.0.9.jar": {
+    "bytes": 313205,
+    "sha256": "98e917b1b1e4f5aa48e74c97fee786645725e9b79e9842e3d7e50f65896553f1"
+  },
+  "tools/smali-baksmali-3.0.9.jar": {
+    "bytes": 132972,
+    "sha256": "e7d0166945565a87f3997d1aea8779202dbb6cb0585a39ee20bab8a2f5ba87f6"
+  },
+  "tools/smali-dexlib2-3.0.9.jar": {
+    "bytes": 1194123,
+    "sha256": "8b547506f62f91d74b70f4beb4989b99e1ff61fc50b2525e9796ca35f0a351dc"
+  },
+  "tools/smali-util-3.0.9.jar": {
+    "bytes": 33331,
+    "sha256": "4673762894ba4156081fc5c642f74d6e78aef8b1a9c7702d691e3171d8cc1153"
+  },
+  "tools/stringtemplate-3.2.1.jar": {
+    "bytes": 148627,
+    "sha256": "f66ce72e965e5301cb0f020e54d2ba6ad76feb91b3cbfc30dbbf00c06a6df6d7"
+  }
+}

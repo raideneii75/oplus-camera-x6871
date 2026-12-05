@@ -1,0 +1,139 @@
+package oplusfix;
+
+import java.io.*;
+import java.lang.reflect.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.zip.*;
+import static oplusfix.FeatureCompat.*;
+
+public final class PortRuntime {
+    private static boolean installed;
+    public static Object context;
+    public static String configDir() {
+        try { return new File((File) invoke(context, "getFilesDir"), "camera-config").getAbsolutePath(); }
+        catch (Throwable error) { throw new IllegalStateException(error); }
+    }
+    public static String nativeDir() {
+        try { return String.valueOf(field(invoke(context, "getApplicationInfo"), "nativeLibraryDir")); }
+        catch (Throwable error) { throw new IllegalStateException(error); }
+    }
+    public static synchronized void install(Object app) {
+        if (installed) return;
+        installed=true;
+        context=app;
+        try {
+            org.lsposed.hiddenapibypass.HiddenApiBypass.addHiddenApiExemptions("L");
+            unpackConfig(app);
+            ClassLoader loader=(ClassLoader)invoke(app,"getClassLoader");
+            CameraCompat.setLoader(loader);
+            ConfigCompat.setLoader(loader);
+            PortBridge.Module module=new PortBridge.Module();
+            core(module,loader);
+            FeatureCompat.install(module,loader,PortBridge.Hooker.class);
+            log("Nord Camera standalone compatibility initialized");
+        } catch(Throwable error) { error("Standalone initialization failed",error); }
+    }
+    private static void unpackConfig(Object app) throws Throwable {
+        File folder=new File(configDir());
+        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Camera config directory");
+        Object info=invoke(app,"getApplicationInfo");
+        try(ZipFile zip=new ZipFile(String.valueOf(field(info,"sourceDir")))) {
+            Enumeration<? extends ZipEntry> entries=zip.entries();
+            while(entries.hasMoreElements()) {
+                ZipEntry entry=entries.nextElement();
+                if (!entry.getName().startsWith("assets/port-config/") || entry.isDirectory()) continue;
+                File dest=new File(folder,entry.getName().substring("assets/port-config/".length()));
+                try(InputStream in=zip.getInputStream(entry)) { Files.copy(in,dest.toPath(),StandardCopyOption.REPLACE_EXISTING); }
+            }
+        }
+    }
+    private interface Action { Object run(Object chain) throws Throwable; }
+    private static void add(PortBridge.Module module, ClassLoader loader, String owner, String name, Action action) {
+        try {
+            Class<?> type=Class.forName(owner,false,loader);
+            for(Method target:type.getDeclaredMethods()) if(target.getName().equals(name)) {
+                module.hook(target).intercept(chain -> action.run(chain));
+            }
+        } catch(Throwable error) { error("Port adaptation failed: "+owner+"."+name,error); }
+    }
+    private static void core(PortBridge.Module module, ClassLoader loader) {
+        add(module,loader,"com.oplus.ocs.camera.consumer.ConsumerImpl$InnerCameraPictureCallbackAdapter$5","run",chain -> {
+            Object previous=CameraCompat.beginCapture(invoke(chain,"getThisObject"));
+            try { return invoke(chain,"proceed"); } finally { CameraCompat.endCapture(previous); }
+        });
+        add(module,loader,"com.oplus.ocs.camera.consumer.ConsumerImpl$InnerCameraPictureCallbackAdapter","startCapture",chain -> {
+            CameraCompat.startCapture(invoke(chain,"getThisObject")); return invoke(chain,"proceed");
+        });
+        add(module,loader,"com.oplus.ocs.camera.appinterface.CameraPictureCallbackAdapter$PictureResult$Builder","build",chain -> {
+            CameraCompat.completeBuilder(invoke(chain,"getThisObject")); return invoke(chain,"proceed");
+        });
+        for(String method:new String[]{"getConfigBooleanValue","d"})
+            add(module,loader,"com.oplus.camera.configure.CameraConfig",method,chain -> {
+                 Object key=invoke(chain,"getArg",0);
+                 if("com.oplus.camera.feature.capture_defer.support".equals(key)
+                         || "com.oplus.camera.feature.capture_defer.all.user.support".equals(key)) return false;
+                 Boolean override=key instanceof String?ConfigCompat.override((String)key):null;
+                return override!=null?override:invoke(chain,"proceed");
+            });
+        add(module,loader,"com.oplus.ocs.camera.consumer.apsAdapter.config.AlgoSwitchConfig","getPreviewConfig",chain -> {
+            Object result=invoke(chain,"proceed");
+            Object[] args=(Object[])invoke(chain,"getArgs");
+            if(result==null && args.length>2) return ConfigCompat.fallbackPreview((String)args[0],((Number)args[1]).intValue());
+            return result;
+        });
+        add(module,loader,"kn.q0","b4",chain -> VideoCompat.encoderFps(invoke(chain,"getThisObject"),((Number)invoke(chain,"proceed")).intValue()));
+        add(module,loader,"kn.q0","Gj",chain -> {
+            Object original=invoke(chain,"proceed");
+            if("video_size_4kuhd".equals(invoke(chain,"getArg",0))
+                    || Integer.valueOf(60).equals(invoke(invoke(chain,"getThisObject"),"Cj"))) {
+                log("Host video app preview: 1280x720; encoder dimensions are unchanged");
+                return Class.forName("android.util.Size").getConstructor(int.class,int.class).newInstance(1280,720);
+            }
+            return original;
+        });
+        add(module,loader,"com.oplus.ocs.camera.producer.mode.VideoMode","getUseCase",chain -> {
+            Object original=invoke(chain,"proceed");
+            Object mode=invoke(chain,"getThisObject");
+            String camera=(String)invoke(chain,"getArg",1);
+            if(Boolean.TRUE.equals(invoke(mode,"is4k60fps",camera))
+                    && ("video_recorder_snapshot_case".equals(original)||"preset_video_recorder_snapshot_case".equals(original))) {
+                log("Host 4K60: use the two-stream recorder session without donor snapshot buffers");
+                return "recorder_video_case";
+            }
+            return original;
+        });
+        add(module,loader,"com.oplus.ocs.camera.producer.mode.VideoMode","updateStageParameterBuilder",chain -> {
+            Object value=invoke(chain,"proceed");
+            VideoCompat.update(invoke(chain,"getThisObject"),invoke(chain,"getArg",0),(String)invoke(chain,"getArg",1),(String)invoke(chain,"getArg",2));
+            return value;
+        });
+    }
+    public static Object buildRequest(Object builder) throws Throwable {
+        return invoke(builder,"build");
+    }
+    public static boolean putSystemInt(Object resolver,String key,int value) throws Throwable {
+        if("oplus.camera.flash".equals(key)) return false;
+        return Boolean.TRUE.equals(invoke(Class.forName("android.provider.Settings$System"),"putInt",resolver,key,value));
+    }
+    public static void addKeyguardListener(Object manager,Object executor,Object listener) throws Throwable {
+        try { invoke(manager,"addKeyguardLockedStateListener",executor,listener); }
+        catch(SecurityException unavailable) {log("Using standard keyguard queries without privileged listener");}
+    }
+    public static void removeKeyguardListener(Object manager,Object listener) throws Throwable {
+        try { invoke(manager,"removeKeyguardLockedStateListener",listener); }
+        catch(SecurityException unavailable) { }
+    }
+    public static Object characteristic(Object characteristics,Object key) throws Throwable {
+        String name=String.valueOf(invoke(key,"getName"));
+        try {return invoke(characteristics,"get",key);}
+        catch(IllegalArgumentException missing) {
+            if("com.oplus.supported.cameraid.type".equals(name)) {
+                Object facingKey=Class.forName("android.hardware.camera2.CameraCharacteristics").getField("LENS_FACING").get(null);
+                Object facing=invoke(characteristics,"get",facingKey);
+                return new int[]{Integer.valueOf(0).equals(facing)?1:0};
+            }
+            return null;
+        }
+    }
+}
