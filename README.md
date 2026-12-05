@@ -75,3 +75,9 @@ python probe.py video_eis video --commands eis-off size1080 fps30 eis-on --recor
 Evidence stays in `evidence/`. Check saved video dimensions and frame rates with `ffprobe`; actual FPS can differ from the menu setting.
 
 Signing keys, credentials, personal media, and raw device logs are excluded. Camera and SDK binaries belong to their respective owners.
+
+## Credits
+
+- @ramabondanp — Note Edge camera source.
+- @rianixia — Note Edge camera port used as a reference.
+- @frnandaafx, @Pawpawpowpaw, and @opek_furina — Camera testers.
