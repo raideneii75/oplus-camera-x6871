@@ -2,23 +2,39 @@
 
 Experimental port of OPlus Camera **7.006.337** (`com.oplus.camera1`) for the **Infinix GT 20 Pro / X6871**, Android 15 ARM64.
 
-## Changes
+**Tested on: Infinix GT 20 Pro XOS 15**
 
-- Fixes launch crashes caused by OPlus deferred capture and missing donor libraries.
-- Adapts the SDK, camera IDs, and capture sessions to XOS.
-- Restores JPEG saving for Photo, Portrait, and Night on the tested cameras.
-- Fixes 4K output resolution and separates preview size from encoder size.
-- Uses stock Transsion optical image stabilization (OIS) and connects the stabilizer switch to the phone's anti-shake control.
-- Adds configurable smooth zoom, immediate dial dragging, and native OnePlus watermark rendering with photo-derived palette colors.
-- Opens captured photos and videos through the installed gallery instead of requiring the donor OnePlus Gallery package.
+Current prerelease: [build 31](https://github.com/raideneii75/oplus-camera-x6871/releases/tag/test-20261205-build31). The earlier [build 15 baseline](https://github.com/raideneii75/oplus-camera-x6871/releases/tag/test-20261205-build15) remains available.
 
-The source checkpoint includes development builds through **build 31**. The published baseline remains **build 15**; a source backup is not a new APK release. Measured results and remaining limits: [VALIDATION.md](VALIDATION.md). See [RELEASE_NOTES.md](RELEASE_NOTES.md) for both checkpoints.
+## Fixed / working
 
-Testing is on X6871. A Note 30 report shows missing zoom controls with stabilization enabled; compatibility with Note 30 is not established by the X6871 results. Google Lens still returns immediately on the tested device, and the native thumbnail can select an older video after returning from the gallery.
+- [x] Launch crashes caused by OPlus deferred capture and missing donor libraries.
+- [x] SDK, camera IDs, and capture sessions adapted to XOS.
+- [x] Rear and front Photo / Portrait JPEG saving.
+- [x] Rear Night JPEG saving.
+- [x] Correct 4K output resolution, with separate preview and encoder sizes.
+- [x] Stock Transsion OIS support and stabilizer switch connected to the phone's anti-shake control at 1080p30.
+- [x] Configurable smooth button zoom and hold-to-expand dial with direct dragging in Photo and OIS-only Video.
+- [x] Native OnePlus watermarks with capture metadata, White / Black previews, and a photo-derived five-color palette that can be disabled.
+- [x] Opening displayed photo and video thumbnails in an installed gallery, including read permission grants and returning to Camera.
+
+## Known issues / not yet verified
+
+- [ ] Google Lens — hands off to Google's activities, then immediately returns.
+- [ ] Latest-thumbnail refresh — can select an older video after returning from the gallery.
+- [ ] Zoom with stabilization enabled — controls can disappear; Note 30 compatibility is not verified.
+- [ ] Consistent 60 FPS recording and saved-video frame pacing — frame drops remain, especially at 4K60, which is experimental.
+- [ ] Stabilization motion quality compared with the stock camera.
+- [ ] Portrait segmentation / bokeh and Night image-processing quality.
+- [ ] Long recordings and sustained heat testing.
+- [ ] Pro, slow motion, high resolution, and text mode validation.
+- [ ] Secure-camera gallery handling and alternate-viewer fallbacks.
+
+This checklist reflects build 31. Some checks come from earlier builds whose changes are retained in build 31; not every mode was retested on build 31. Measured results and test coverage: [VALIDATION.md](VALIDATION.md). See [RELEASE_NOTES.md](RELEASE_NOTES.md) and the build 31 release notes for change history. Compatibility with other devices is not established by the X6871 results.
 
 ## Install
 
-Download the APK from this repository's private Releases. Builds signed with the existing port certificate can update the previous installation:
+Download the APK from this repository's [Releases](https://github.com/raideneii75/oplus-camera-x6871/releases). Builds signed with the existing port certificate can update the previous installation:
 
 ```sh
 pm install -r /path/to/camera.apk
@@ -28,8 +44,8 @@ pm install -r /path/to/camera.apk
 
 Requirements: Python 3.11+, JDK 17+, and `apksigner` in `PATH`. Development and device tests use Termux on ARM64.
 
-1. Clone this repository and download `build-inputs.zip` from the private Release.
-2. Verify the archive against the Release's `SHA256SUMS`.
+1. Clone this repository and download `build-inputs.zip` and `SHA256SUMS` from the [build 15 release](https://github.com/raideneii75/oplus-camera-x6871/releases/tag/test-20261205-build15). This prepared input archive is also used for build 31.
+2. Verify the archive against that release's `SHA256SUMS`.
 3. Run `python restore_inputs.py /path/to/build-inputs.zip` to verify and extract the 109 prepared inputs.
 4. Provide your signing key outside Git, then build:
 
@@ -58,4 +74,4 @@ python probe.py video_eis video --commands eis-off size1080 fps30 eis-on --recor
 
 Evidence stays in `evidence/`. Check saved video dimensions and frame rates with `ffprobe`; actual FPS can differ from the menu setting.
 
-This repository and its assets remain private. Signing keys, credentials, personal media, and raw device logs are excluded. Camera and SDK binaries belong to their respective owners.
+Signing keys, credentials, personal media, and raw device logs are excluded. Camera and SDK binaries belong to their respective owners.
