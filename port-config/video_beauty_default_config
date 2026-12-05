@@ -1,0 +1,36 @@
+{
+    "isFunctionOpen":1,
+    "isParamAdjustOpen":1,
+    "appConfigList": [
+        {
+         "appName":"WeChat",
+         "packageName":"com.tencent.mm",
+         "videoBeautyParam":
+            {
+                "isOpen": 0,
+                "fbParam": "0,0,0,0,0,0,0,0,0,0,0",
+                "activityName": "tencent"
+            }
+        },
+        {
+         "appName":"WhatsApp",
+         "packageName":"com.whatsapp",
+         "videoBeautyParam":
+            {
+                "isOpen": 0,
+                "fbParam": "0,0,0,0,0,0,0,0,0,0,0",
+                "activityName": "whatsapp"
+            }
+        },
+        {
+         "appName":"Messenger",
+         "packageName":"com.facebook.orc",
+         "videoBeautyParam":
+            {
+                "isOpen": 0,
+                "fbParam": "0,0,0,0,0,0,0,0,0,0,0",
+                "activityName": "facebook"
+            }
+        }
+    ]
+}

@@ -1,0 +1,42 @@
+{
+  "donor/OplusCamera.apk": {
+    "source": "/data/DNA/DNA_mek/my_product/app/OplusCamera/OplusCamera.apk",
+    "bytes": 204948858,
+    "sha256": "5ac1270a20cf16cb61e1764d3f644c3265ee185759bbb8f97ef79e15c4dc90c6"
+  },
+  "donor/camera.sdk.jar": {
+    "source": "/data/DNA/DNA_mek/my_product/product_overlay/framework/com.oplus.camera.unit.sdk.jar",
+    "bytes": 5355815,
+    "sha256": "f754c922a1bd2df7d81df725565823aa865806196197d890b3c420f839eb327f"
+  },
+  "donor/camera.adapter.jar": {
+    "source": "/data/DNA/DNA_mek/my_product/product_overlay/framework/com.oplus.camera.unit.sdk.adapter.jar",
+    "bytes": 2941643,
+    "sha256": "c33f3a63a868ef632b4a403a669b2b00f2bf7c711c00293edd1f33f6e430ddd3"
+  },
+  "donor/build.prop": {
+    "source": "/data/DNA/DNA_mek/my_product/build.prop",
+    "bytes": 9919,
+    "sha256": "944bbcf4fba36b62eb92afefdef4eaeb89c7446f6dff6f1da439f8395614dfba"
+  },
+  "reference/StockCamera.apk": {
+    "source": "/system_ext/app/TranssionCamera/TranssionCamera.apk",
+    "bytes": 697791671,
+    "sha256": "1afb1a2f9054936e25e667da42513afa2a360b170b766c5cf2ae05ada37fc32d"
+  },
+  "reference/NoteEdgeCamera.apk": {
+    "source": "/storage/emulated/0/transsion camera/system/system_ext/app/TranshitCamera/TranssionCamera.apk",
+    "bytes": 100637256,
+    "sha256": "842178f14b1b2d5e25ad1557935983f4f5131fa935ebfe8350004f35b0b47b25"
+  },
+  "backups/installed-camera1.apk": {
+    "source": "/data/app/~~d0DqmToMTUWGmP0e3rCjMA==/com.oplus.camera1-7cfQj_yiSGhrIoR8Xy9wxA==/base.apk",
+    "bytes": 224390890,
+    "sha256": "e8e2e54b9f436954a83c1dcf335f0e23e5217f84588986dfb9e6af9529b55d41"
+  },
+  "backups/installed-compat.apk": {
+    "source": "/data/app/~~BnrHhyLvU4-JXJKTfRZyAw==/io.github.lsposed.disableflagsecure-hed0TumaVhWH3ej2y0wGCw==/base.apk",
+    "bytes": 3486858,
+    "sha256": "634bb172957ec12083ec160c57904519bd9e708b34beac6eaec0a57f79897aed"
+  }
+}
