@@ -9,8 +9,12 @@ Experimental port of OPlus Camera **7.006.337** (`com.oplus.camera1`) for the **
 - Restores JPEG saving for Photo, Portrait, and Night on the tested cameras.
 - Fixes 4K output resolution and separates preview size from encoder size.
 - Uses stock Transsion optical image stabilization (OIS) and connects the stabilizer switch to the phone's anti-shake control.
+- Adds configurable smooth zoom, immediate dial dragging, and native OnePlus watermark rendering with photo-derived palette colors.
+- Opens captured photos and videos through the installed gallery instead of requiring the donor OnePlus Gallery package.
 
-Measured results and remaining limits: [VALIDATION.md](VALIDATION.md). See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the build 15 summary.
+The source checkpoint includes development builds through **build 31**. The published baseline remains **build 15**; a source backup is not a new APK release. Measured results and remaining limits: [VALIDATION.md](VALIDATION.md). See [RELEASE_NOTES.md](RELEASE_NOTES.md) for both checkpoints.
+
+Testing is on X6871. A Note 30 report shows missing zoom controls with stabilization enabled; compatibility with Note 30 is not established by the X6871 results. Google Lens still returns immediately on the tested device, and the native thumbnail can select an older video after returning from the gallery.
 
 ## Install
 

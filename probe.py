@@ -5,7 +5,7 @@ import re
 import shlex
 import subprocess
 import time
-from device import EVIDENCE,PKG,root,screenshot,send,tap
+from device import EVIDENCE,PKG,root,screenshot,send,tap,stop_collector
 
 MODES={'photo':0,'night':1,'portrait':2,'pro':4,'video':6,'slowmo':8,'hires':9,'text':11}
 def media(since):
@@ -61,11 +61,6 @@ def main():
         finally:
             # su becomes a root process, so the Termux UID cannot signal it.
             root('am force-stop '+PKG,check=False)
-            with (EVIDENCE/(a.label+'.log')).open('r',errors='replace') as evidence:
-                marker=re.search(r'OPLUSFIX_COLLECTOR_PID=(\d+)',evidence.read(256))
-            if marker:root('kill -TERM '+marker[1],check=False,timeout=5)
-            try:collector.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                if marker:root('kill -KILL '+marker[1],check=False,timeout=5)
+            stop_collector(collector,EVIDENCE/(a.label+'.log'))
     print('Evidence',EVIDENCE/(a.label+'.log'))
 if __name__=='__main__':main()

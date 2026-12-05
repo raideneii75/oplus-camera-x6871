@@ -1,4 +1,15 @@
-# Build 15 — X6871 camera fixes
+# Development source checkpoint — through build 31
+
+December 5, 2026. X6871 source backup before investigating a Note 30 report of missing zoom with stabilization enabled. No new APK release is published by this checkpoint; build 15 remains available as the baseline.
+
+- Adds configurable button zoom transitions and immediate dragging of the native zoom dial.
+- Uses native OnePlus watermark builders, capture metadata, White/Black previews, and a palette extracted from the actual photo.
+- Fixes the real camera-thumbnail handoff to an installed gallery, including photo and video VIEW grants.
+- Bounds project log collectors and cleans up their own output-matched processes.
+
+Build 31: 231962902 bytes, SHA-256 `df8c9d0e0cf6b4d8d810ddea67e043137de9724d9a706cb5121159c312c9dc4d`. Gallery photo/video opening and return were checked on X6871. Lens, latest-thumbnail selection, saved-video frame pacing, and Note 30 stabilization zoom remain open; see [VALIDATION.md](VALIDATION.md).
+
+## Build 15 — X6871 camera fixes
 
 OPlus Camera **7.006.337** for Infinix GT 20 Pro / X6871, Android 15 ARM64. Package: `com.oplus.camera1`. This is a test release.
 

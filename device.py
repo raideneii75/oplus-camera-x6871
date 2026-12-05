@@ -17,6 +17,30 @@ def root(command, binary=False, timeout=25, check=True):
         raise RuntimeError(r.stderr.decode(errors='replace') + r.stdout.decode(errors='replace'))
     return r.stdout if binary else r.stdout.decode(errors='replace')
 
+def stop_collector(collector,path):
+    """Stop the root logcat itself, even if su/timeout used another process."""
+    path=str(Path(path).resolve())
+    if not path.startswith(str(EVIDENCE.resolve())+'/'):
+        raise ValueError('Collector output must be inside the evidence directory')
+    code='''
+import os,signal,sys
+from pathlib import Path
+for process in Path('/proc').iterdir():
+    if not process.name.isdigit():continue
+    try:
+        executable=(process/'cmdline').read_bytes().split(b'\\0')[0]
+        if executable not in (b'logcat',b'/system/bin/logcat'):continue
+        if os.readlink(process/'fd/1')!=sys.argv[1]:continue
+        os.kill(int(process.name),signal.SIGTERM)
+    except OSError:pass
+'''
+    root('/data/data/com.termux/files/usr/bin/python -c '+shlex.quote(code)+' '+shlex.quote(path))
+    try:collector.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        root('kill -TERM '+str(collector.pid),check=False,timeout=5)
+        try:collector.wait(timeout=3)
+        except subprocess.TimeoutExpired:pass
+
 def screenshot(label):
     path = EVIDENCE / (label + '.png')
     path.write_bytes(root('screencap -p', binary=True))

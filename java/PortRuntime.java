@@ -58,6 +58,13 @@ public final class PortRuntime {
         } catch(Throwable error) { error("Port adaptation failed: "+owner+"."+name,error); }
     }
     private static void core(PortBridge.Module module, ClassLoader loader) {
+        add(module,loader,"com.oplus.ocs.camera.ipuapi.process.watermark.WatermarkProcessUnit","initWithoutAPS",chain -> {
+            Object result=invoke(chain,"proceed");
+            OriginalWatermark.initializePreview(invoke(chain,"getThisObject"),invoke(chain,"getArg",0),invoke(chain,"getArg",1),loader);
+            return result;
+        });
+        add(module,loader,"com.oplus.ocs.camera.ipuapi.process.watermark.WatermarkProcessUnit","processOldWatermarkForGallery",chain ->
+                OriginalWatermark.preview(invoke(chain,"getThisObject"),invoke(chain,"getArg",1),invoke(chain,"getArg",2),loader));
         add(module,loader,"com.oplus.ocs.camera.consumer.ConsumerImpl$InnerCameraPictureCallbackAdapter$5","run",chain -> {
             Object previous=CameraCompat.beginCapture(invoke(chain,"getThisObject"));
             try { return invoke(chain,"proceed"); } finally { CameraCompat.endCapture(previous); }

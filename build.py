@@ -31,6 +31,14 @@ TARGETS = {
  'qb/j':['b'], 'com/oplus/camera/Camera':['o0','onKeyUp'],
  'eu/d':['e'], 'lm/p0':['k','p'], 'com/oplus/camera/module/BaseMode':['Fe'],
  'tp/j2':['e'], 'com/oplus/camera/util/AndroidTestAdapter':['onClickThumbnail'],
+ 'com/oplus/camera/helper/GalleryHelper':['o'],
+ 'com/oplus/camera/feature/zoom/ui/j':['G'],
+ 'com/oplus/camera/feature/zoom/ui/f':['a'],
+ 'com/oplus/camera/feature/zoom/ui/i':['a'],
+ 'com/oplus/camera/feature/zoom/view/ZoomSeekBar':['onTouchEvent','E3'],
+ 'bm/b0':['onPause','onDestroy','onStop'],
+ 'com/oplus/camera/setting/CameraSettingActivityFragment':['e'],
+ 'com/oplus/ocs/camera/ipuapi/process/watermark/WatermarkProcessUnit':['initWithoutAPS','processOldWatermarkForGallery'],
  'xd/f':['n1'], 'com/common/Util':['loadJNILibrary'],
  'com/oplus/camera/feature/supertext/e':['b'],
  'com/oplus/ocs/camera/SuperTextHelper':['detectTextByByteNative','xnnReleaseGLSource','FindQuadByTextureNative','SetOESTextureID'],
@@ -43,7 +51,7 @@ EXTRAS = ['com/oplus/camera/MyApplication',
  'od/n1',
  'android/app/OplusActivityTaskManager','android/os/OplusManager',
  'com/oplus/ocs/camera/configure/CameraConfigure',
- 'ra/u3','k9/s',
+  'ra/u3','k9/s','tp/x1',
  'android/hardware/display/OplusosDisplayManager',
   'com/oplus/ocs/camera/producer/info/CameraCharacteristicsWrapper',
   'ya/f', 'com/oplus/camera/feature/defer/a',
@@ -156,8 +164,35 @@ def compile_helpers():
             continue
         text=p.read_text()
         if p.name=='FeatureCompat.java':
+            diagnostic='                case "state": break;'
+            if text.count(diagnostic)!=1:raise RuntimeError('Missing root diagnostic dispatcher')
+            text=text.replace(diagnostic,'''                case "watermark-state":
+                case "watermark-general":
+                case "watermark-border":
+                case "watermark-border-dark":
+                case "watermark-border-light":
+                case "watermark-palette-on":
+                case "watermark-palette-off":
+                case "watermark-off":
+                case "watermark-restore":
+                    result = WatermarkDiagnostics.run(action, loader); break;
+'''+diagnostic)
             text=text.replace('        NoiseReductionCompat.install(module, loader);','')
-            text=text.replace('        ZoomCompat.install(module, loader);','')
+            zoom_diagnostics='                case "state": break;'
+            text=text.replace(zoom_diagnostics,'''                case "zoom-state":
+                case "zoom-smooth-on":
+                case "zoom-smooth-off":
+                case "zoom-duration-100":
+                case "zoom-duration-310":
+                case "zoom-duration-530":
+                case "zoom-duration-1000":
+                    result = ZoomCompat.diagnostic(action); break;
+                case "zoom-1":
+                case "zoom-3":
+                case "zoom-5":
+                case "zoom-10":
+                    result = invoke(adapter, "updateZoom", "pref_zoom_key", 0, Float.parseFloat(action.substring(5))); break;
+'''+zoom_diagnostics)
             text=text.replace('invoke(mode, "is60fps", invoke(chain, "getArg", 3))',
                               'invoke(mode, "is4k60fps", invoke(chain, "getArg", 3))')
             text=text.replace('newInstance(1920, 1080);\n                    Object pair',
@@ -165,13 +200,30 @@ def compile_helpers():
             text=text.replace('Host 4K60 preview size: 1920x1080;', 'Host 4K60 preview size: 1280x720;')
             text=text.replace('/data/user/0/com.oplus.camera/files/oplusfix-command.txt','/data/user/0/com.oplus.camera1/files/oplusfix-command.txt')
         if p.name=='MotionCompat.java':
+            audit_anchor='        if (raw != null && image == null) {'
+            if text.count(audit_anchor)!=1:raise RuntimeError('Missing zoom sensor audit anchor')
+            text=text.replace(audit_anchor,audit_anchor+'\n            ZoomCompat.audit(raw);')
             text=text.replace('invoke(Class.forName("com.port.camera.HostDecision", false, loader), "apply", builder, tag);','PreviewDecision.apply(builder, tag, loader);')
             text=text.replace('Class<?> capture = Class.forName("android.hardware.camera2.CaptureResult");',
-                              'VideoCompat.audit(raw);\n                    Class<?> capture = Class.forName("android.hardware.camera2.CaptureResult");')
-        if p.name=='GalleryCompat.java':
-            start=text.index('        try {\n            Class<?> view = Class.forName("android.view.View"')
-            end=text.index('\n    private static boolean openLatestThumbnail',start)
-            text=text[:start]+'    }\n'+text[end:]
+                               'VideoCompat.audit(raw);\n                    Class<?> capture = Class.forName("android.hardware.camera2.CaptureResult");')
+        if p.name=='CameraCompat.java':
+            capture_tag='            current.tag = call(request, "getTag");'
+            watermark_call='WatermarkCompat.applySavedPhotoWatermark(jpeg, current.loader)'
+            if text.count(capture_tag)!=1 or text.count(watermark_call)!=1:raise RuntimeError('Missing capture watermark metadata anchors')
+            text=text.replace('        Object tag;','        Object tag;\n        Object captureResult;')
+            text=text.replace(capture_tag,capture_tag+'\n            current.captureResult = field(task, "val$captureResult");')
+            text=text.replace(watermark_call,'WatermarkCompat.applySavedPhotoWatermark(jpeg, current.loader, current.captureResult, current.tag)')
+            assignment='                jpeg = watermarked;'
+            if text.count(assignment)!=1:raise RuntimeError('Missing saved watermark result')
+            text=text.replace(assignment,assignment+'''
+                Object dimensions = Class.forName("android.graphics.BitmapFactory$Options").getConstructor().newInstance();
+                dimensions.getClass().getField("inJustDecodeBounds").setBoolean(dimensions, true);
+                FeatureCompat.invoke(Class.forName("android.graphics.BitmapFactory"), "decodeByteArray", jpeg, 0, jpeg.length, dimensions);
+                current.width = dimensions.getClass().getField("outWidth").getInt(dimensions);
+                current.height = dimensions.getClass().getField("outHeight").getInt(dimensions);
+                if (current.width <= 0 || current.height <= 0) throw new IllegalStateException("Invalid watermarked JPEG dimensions");
+                setField(current.image, "mWidth", current.width);
+                setField(current.image, "mHeight", current.height);''')
         if p.name=='WatermarkCompat.java':
             text=re.sub(r'(?s)    /\*\* Adds a visible high-contrast.*?\n    private static String currentDeviceName\(',
                         '    public static byte[] applySavedPhotoWatermark(byte[] jpeg, ClassLoader loader) {\n        return OriginalWatermark.apply(jpeg, loader);\n    }\n\n    private static String currentDeviceName(',text)
@@ -195,6 +247,31 @@ def main():
         for name in TARGETS.get(owner,[]):
             pattern=rf'(?ms)^(\.method [^\n]* {re.escape(name)}\([^\n]*)\n(.*?^\.end method)'
             text=re.sub(pattern,lambda m:wrap(owner,m[1],m[2]),text)
+        if owner=='com/oplus/camera/feature/zoom/ui/j':
+            if '.method public final p$original(FFZZZZ)V' not in text:
+                raise RuntimeError('Missing prepared baseline original zoom method')
+            text=replace_method(text,'p','    invoke-static/range {p0 .. p6}, Loplusfix/ZoomCompat;->update(Ljava/lang/Object;FFZZZZ)V\n    return-void',locals=0)
+        if owner=='com/oplus/camera/feature/zoom/ui/f':
+            # The donor already interpolates button transitions. Give that
+            # animator the selected duration instead of smoothing every frame
+            # again in the port's generic zoom bridge.
+            marker='    const-wide/16 p2, 0x12c'
+            if text.count(marker)!=1:raise RuntimeError('Missing donor zoom button duration')
+            text=text.replace(marker,'    invoke-static {}, Loplusfix/ZoomCompat;->durationMillis()J\n    move-result-wide p2')
+        if owner=='tp/x1':
+            # The donor preview hard-codes its type-4 stamp even when the UI
+            # offers custom frame colours. Select its native type-7 renderer
+            # so the stamp and the preview background use the same palette.
+            marker='    const/4 v10, 0x4'
+            if text.count(marker)!=1:raise RuntimeError('Missing donor frame-preview renderer selector')
+            text=text.replace(marker,marker+'''
+
+    const-string v4, "com.oplus.camera.support.custom.color.watermark"
+    invoke-static {v4}, Lcom/oplus/camera/configure/CameraConfig;->getConfigBooleanValue(Ljava/lang/String;)Z
+    move-result v4
+    if-eqz v4, :port_frame_type_ready
+    const/4 v10, 0x7
+    :port_frame_type_ready''')
         if owner=='com/oplus/camera/MyApplication':
             marker='    invoke-super {p0, p1}, Landroid/content/ContextWrapper;->attachBaseContext(Landroid/content/Context;)V'
             assert text.count(marker)==1
