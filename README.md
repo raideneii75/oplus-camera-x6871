@@ -1,5 +1,14 @@
 # OPlus Camera for Infinix X6871
 
+> [!IMPORTANT]
+> **Before you proceed**
+>
+> You are free to claim this camera port as your own. Use it at your own risk; I take no responsibility for any issues that may arise.
+>
+> You are responsible for adapting and fixing the camera for your own device. Ask a developer for help or fix it yourself (there are plenty of AI tools available).
+>
+> If you want to make your own version, I have no objection. Whether you use this port is entirely up to you.
+
 Experimental port of OPlus Camera **7.006.337** (`com.port.lakap`) for the **Infinix GT 20 Pro / X6871**, Android 15 ARM64.
 
 **Tested on: Infinix GT 20 Pro XOS 15**
