@@ -255,6 +255,10 @@
     "bytes": 198736,
     "sha256": "ea72b89ea0406a2432b0536c4176c205025d122b2c485106e8cffeebe93e7be3"
   },
+  "port-libs/libarcsoft_panorama_burstcapture.so": {
+    "bytes": 633192,
+    "sha256": "502d65b2db056d1d6b2708e01dd99254504b0ea7037078c443e2e9337107f4ac"
+  },
   "port-libs/libbarhopper_v3.so": {
     "bytes": 4946720,
     "sha256": "ec09597e9eb3aee0eb55ae3366da0d4ba416f5aa35a1af0b3811f50ff46743a1"
@@ -302,6 +306,10 @@
   "port-libs/libjl_ota_auth.so": {
     "bytes": 14536,
     "sha256": "ee6cd4beeabfac3b72024eb53e03ffca3723a7889adffabbab40ad7aab5670a9"
+  },
+  "port-libs/libjni_burstpmk.so": {
+    "bytes": 26712,
+    "sha256": "b69b2a7eebb2df0a90822ce0bf38716e78fd2ee20c4b392f3f80f37e4fab4aae"
   },
   "port-libs/libjpeg.so": {
     "bytes": 296728,

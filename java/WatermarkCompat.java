@@ -82,7 +82,7 @@ public final class WatermarkCompat {
         return OriginalWatermark.apply(jpeg,loader,captureResult,requestTag);
     }
 
-    private static String currentDeviceName() {
+    static String currentDeviceName() {
         try {
             Object application = FeatureCompat.invoke(Class.forName("android.app.ActivityThread"), "currentApplication");
             if (application == null) return null;
@@ -122,6 +122,8 @@ public final class WatermarkCompat {
 
     private static void addNamePreference(Object fragment, ClassLoader loader) throws Throwable {
         Object watermark = FeatureCompat.invoke(fragment, "a", "pref_watermark_function_key");
+        if (watermark == null) watermark = FeatureCompat.invoke(fragment, "a", "pref_hasselblad_watermark_function_key");
+        if (watermark == null) watermark = FeatureCompat.invoke(fragment, "a", "pref_watermark_border_color_key");
         if (watermark == null || FeatureCompat.invoke(fragment, "a", ROW_KEY) != null) return;
         Object context = FeatureCompat.invoke(fragment, "getContext");
         if (context == null) return;
@@ -132,9 +134,10 @@ public final class WatermarkCompat {
         setPreferenceField(row, "i", "Custom device name");
         String savedName = customName(context);
         setPreferenceField(row, "j", savedName.isEmpty()
-                ? "Used for watermark and gallery details. Blank uses the system device name." : savedName);
+                ? "Used for photo, frame, video and gallery details. Blank uses the system device name." : savedName);
         Object author = FeatureCompat.invoke(fragment, "a", "pref_watermark_author_key");
         Object parent = author == null ? null : preferenceField(author, "q0");
+        if (parent == null) parent = preferenceField(watermark, "q0");
         if (parent == null) parent = preferenceField(fragment, "t0");
         if (parent == null) return;
         if (author != null) {
@@ -145,7 +148,7 @@ public final class WatermarkCompat {
         Object listener = Proxy.newProxyInstance(clickType.getClassLoader(), new Class<?>[] {clickType},
                 (proxy, method, args) -> {
                     if (method.getName().equals("r")) {
-                        showNameDialog(context, row, loader);
+                        showNameDialog(context, row, fragment, loader);
                         return true;
                     }
                     if (method.getName().equals("toString")) return "OplusFix custom device-name preference";
@@ -158,14 +161,14 @@ public final class WatermarkCompat {
         FeatureCompat.log("Added custom device-name row to watermark settings");
     }
 
-    private static void showNameDialog(Object context, Object row, ClassLoader loader) throws Throwable {
+    private static void showNameDialog(Object context, Object row, Object fragment, ClassLoader loader) throws Throwable {
         Object edit = Class.forName("android.widget.EditText").getConstructor(Class.forName("android.content.Context")).newInstance(context);
         FeatureCompat.invoke(edit, "setSingleLine", true);
         FeatureCompat.invoke(edit, "setInputType", 1);
         FeatureCompat.invoke(edit, "setHint", "Device name");
         FeatureCompat.invoke(edit, "setText", customName(context));
         Object builder = Class.forName("android.app.AlertDialog$Builder").getConstructor(Class.forName("android.content.Context")).newInstance(context);
-        FeatureCompat.invoke(builder, "setTitle", "Watermark and gallery device name");
+        FeatureCompat.invoke(builder, "setTitle", "Custom watermark device name");
         FeatureCompat.invoke(builder, "setView", edit);
         Class<?> clickType = Class.forName("android.content.DialogInterface$OnClickListener");
         Object saveListener = Proxy.newProxyInstance(clickType.getClassLoader(), new Class<?>[] {clickType},
@@ -177,7 +180,11 @@ public final class WatermarkCompat {
                             setPreferenceField(row, "j", name.isEmpty()
                                     ? "Using the system device name for watermark and gallery details." : name);
                             FeatureCompat.invoke(row, "a0", String.valueOf(preferenceField(row, "j")));
-                            FeatureCompat.log("Custom watermark and gallery device name saved");
+                            FeatureCompat.log("Custom photo/frame/video watermark device name saved");
+                            // Recreate this settings activity so its cached native frame
+                            // preview is rebuilt with the new name as well as saved photos.
+                            Object activity = FeatureCompat.invoke(fragment, "getActivity");
+                            if (activity != null) FeatureCompat.invoke(activity, "recreate");
                         } catch (Throwable error) {
                             FeatureCompat.error("Unable to save custom device name", error);
                         }

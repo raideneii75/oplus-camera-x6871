@@ -21,7 +21,9 @@ patched-dex/
 generated-java/
 helper-classes/
 helper-dex/
+identity-dex/
 class-map-host.json
 evidence/
 signing/
 publish/
+release-build*/

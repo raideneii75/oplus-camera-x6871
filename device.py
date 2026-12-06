@@ -5,11 +5,12 @@ import re
 import shlex
 import subprocess
 import time
+from app_identity import APPLICATION_ID
 
 ROOT = Path(__file__).resolve().parent
 EVIDENCE = ROOT / 'evidence'
 EVIDENCE.mkdir(exist_ok=True)
-PKG = 'com.oplus.camera1'
+PKG = APPLICATION_ID
 
 def root(command, binary=False, timeout=25, check=True):
     r = subprocess.run(['su', '-c', command], capture_output=True, timeout=timeout)

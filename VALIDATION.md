@@ -1,4 +1,98 @@
-# X6871 validation — December 5, 2026
+# X6871 validation
+
+## Build 39 — December 6, 2026
+
+Target: Infinix GT 20 Pro / X6871, Android 15 (SDK 35), ARM64.
+Application ID: `com.port.lakap`; version code: `60039`.
+
+The package change updates app-owned provider authorities, permission names,
+task affinities, actions and DEX package constants. Java component classes,
+resource identifiers and feature configuration keys retain their donor names.
+The checks in `checks/verify_package.py` validate the exact binary manifest,
+provider separation from the previous app, ZIP CRC and alignment, the APK v3
+certificate, every class in the DEX identity pass, and 39 synthetic video policy
+cases. Hardware results and the final artifact hash are recorded with the
+release validation below.
+
+Release APK: `OplusCamera_7.006.337_X6871_build39_lakap.apk`, **234011086 bytes**.
+SHA-256: `93d13e3105104b198b2d1af875cdd0df903b23dcb0e7e1c14bc64c2abfac4601`.
+The APK installed alongside `com.oplus.camera1`; the earlier installed APK kept
+its original hash. Rear Photo saved a decoded 3968x2976 JPEG and Front Photo a
+decoded 3264x2448 JPEG, both finalized in MediaStore. Native gallery opening,
+return to Camera and Back/reopen in the same process passed without app fatal
+exceptions.
+
+Both rear 60-FPS selections recorded and retained EIS ON. Saved files contained
+HEVC video and AAC audio, with 1920x1080 and 3840x2160 output respectively, and
+completed full hardware decoding. Requests/results confirmed antiVideo=1 and
+high-FPS=1; the stock video mode parameters were present. Actual cadence still
+fell below the selected rate:
+
+| Build39 capture | Average FPS | Interior steady FPS |
+| --- | ---: | ---: |
+| 1080p60 EIS | 37.79 | 37.86 |
+| 4K60 EIS | 20.28 | 20.67 |
+| Native UI shutter, 1080p60 EIS | 12.04 | 12.24 |
+
+These were uncontrolled smoke tests while source-build/audit tasks were also
+running on the device. They are not a performance benchmark. The saved-rate
+checks failed; this prerelease does not claim stable 60 encoded FPS.
+
+The build39 native UI flow passed: 4K/1080p and 30/60-FPS selections, EIS
+off/on, a shutter recording, gallery return and three Back/reopen cycles. It
+kept the selected format and EIS state and did not report an app fatal exception.
+The UI recording also completed full decoding; its frame-rate check failed as
+shown above. Package/app release checks are recorded separately from these
+failed 60-FPS thresholds in `BUILD39_VALIDATION.json`.
+
+Final package checks passed: 20 local providers, seven custom permissions and
+51 manifest identity changes; no authority overlaps with the previous port.
+Across all 44 DEX files, 45282 classes were semantically unchanged and 107 had
+only identity-string changes after equivalent DEX encoding normalization.
+All 39 synthetic video policy cases passed. A clean rebuild from the staged
+application sources and 111 verified prepared inputs reproduced the tested APK
+byte for byte with the same signing key and SHA-256 shown above.
+
+### Video work inherited from build38
+
+Build38 r2 completed seven rear recording flows: 1080p60 and 4K60 with EIS
+on/off, recording zoom, 1080p30 EIS and 4K30 EIS. It preserved selected formats
+and accepted vendor antiVideo/high-FPS controls. Native UI tests completed
+FPS/size/EIS changes, a shutter recording, gallery return and three Back/reopen
+cycles without an app fatal exception. These flow results did **not** pass the
+saved-frame-rate checks.
+
+| Capture | Average FPS | Interior steady FPS |
+| --- | ---: | ---: |
+| Build38 r2 quiet retake, 1080p60 EIS | 51.20 | 51.55 |
+| Build38 r2 quiet retake, 4K60 EIS | 36.06 | 37.91 |
+| Build31 comparison, 1080p60 EIS off | 44.20 | 45.47 |
+| Build31 comparison, 4K60 EIS off | 43.34 | 44.05 |
+| Stock camera reference, 1080p60 with stabilization | 50.63 | 50.60 |
+
+Normal ART speed compilation did not resolve the frame drops. Load and
+temperature varied during development, and the cause has not been established.
+Build39 includes the final build38 r3 stock video-mode request parameters.
+HAL request/result agreement verifies requested control state; it does not
+measure visual shake reduction. Stable 60 encoded FPS, moving-camera
+stabilization quality and sustained heat testing are not established.
+
+### Other limits
+
+- Night uses the installed Infinix stock camera's vendor request contract and
+  copies real HAL JPEG bytes. A prior capture's JPEG ISO/exposure did not match
+  its capture result; image quality is still under investigation.
+- A prior Panorama test saved an image and then crashed during session
+  teardown. The shared close adaptation has not established a complete
+  Panorama fix.
+- Motion Photo saved a JPEG with a decodable embedded video in an earlier
+  development build; complete XMP/container/playback validation remains open.
+- APS-dependent effects are unavailable. The bounded fallback prevents a
+  particular engine-load crash; it does not render those effects.
+- Portrait segmentation, all auxiliary modes, Lens, latest-thumbnail refresh
+  and other devices were not comprehensively validated for this release.
+
+## Historical validation — December 5, 2026
 
 Device: Infinix GT 20 Pro / X6871, Android 15 (SDK 35), ARM64. Tests use the device, MediaStore, camera metadata, and `ffprobe`. Results come from development tests under uncontrolled conditions.
 

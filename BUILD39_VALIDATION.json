@@ -1,0 +1,87 @@
+{
+  "build": 39,
+  "application_id": "com.port.lakap",
+  "version_code": 60039,
+  "version_name": "7.006.337",
+  "target": "Infinix GT 20 Pro / X6871, XOS15, Android15 ARM64",
+  "apk": {
+    "filename": "OplusCamera_7.006.337_X6871_build39_lakap.apk",
+    "bytes": 234011086,
+    "sha256": "93d13e3105104b198b2d1af875cdd0df903b23dcb0e7e1c14bc64c2abfac4601",
+    "signature_scheme": "v3",
+    "certificate_sha256": "fc65b69aa276d380b254f804208eef6b2780051f6c03e28247395a980d261b9a"
+  },
+  "package_release_checks_passed": true,
+  "coexists_with_previous_package": true,
+  "previous_installation_unchanged": true,
+  "installed_apk_matches_release": true,
+  "local_provider_count": 20,
+  "custom_permission_count": 7,
+  "manifest_identity_changes": 51,
+  "dex_audit": "Package DEX audit passed: dexes=44 unchanged_classes=45282 identity_only_classes=107",
+  "dex_normalization": "Omitted ART-default static zero/false/null values (negative float/double zero retained); touching try regions with identical ordered handlers. Instructions and exception coverage are preserved.",
+  "synthetic_video_policy_cases": 39,
+  "synthetic_video_policy_passed": true,
+  "photos": [
+    {
+      "facing": "rear",
+      "width": 3968,
+      "height": 2976,
+      "decode_ok": true
+    },
+    {
+      "facing": "front",
+      "width": 3264,
+      "height": 2448,
+      "decode_ok": true
+    }
+  ],
+  "native_gallery_and_return_passed": true,
+  "back_reopen_same_process_passed": true,
+  "video_recording_flow_passed": true,
+  "video_ui_flow_passed": true,
+  "video_recordings": [
+    {
+      "name": "1080p60_eis_on",
+      "selected_fps": 60,
+      "selected_eis": "on",
+      "width": 1920,
+      "height": 1080,
+      "average_fps": 37.78986544517607,
+      "steady_fps": 37.86010009328288,
+      "audio_present": true,
+      "full_decode": true,
+      "fps_thresholds_passed": false
+    },
+    {
+      "name": "4k60_eis_on",
+      "selected_fps": 60,
+      "selected_eis": "on",
+      "width": 3840,
+      "height": 2160,
+      "average_fps": 20.27930937010684,
+      "steady_fps": 20.673793499440823,
+      "audio_present": true,
+      "full_decode": true,
+      "fps_thresholds_passed": false
+    }
+  ],
+  "video_60fps_thresholds_passed": false,
+  "ui_recording_average_fps": 12.03996930655712,
+  "ui_recording_60fps_thresholds_passed": false,
+  "app_fatal_exceptions_during_tests": 0,
+  "clean_source_rebuild_identical": true,
+  "build_inputs": {
+    "filename": "build-inputs-build39.zip",
+    "bytes": 202804563,
+    "sha256": "3ce13b511815605e4b88f70e315611da0e02fc7616c52406e628f89891cfc83a",
+    "verified_file_count": 111
+  },
+  "measurement_context": "Uncontrolled device smoke tests with concurrent source-build/audit load. These FPS observations are not a performance benchmark.",
+  "limits": [
+    "Stable 60 encoded FPS is not established.",
+    "Visual shake reduction and sustained recording are not established.",
+    "Night processing quality, Panorama lifecycle, APS effects, Lens and latest-thumbnail refresh remain open.",
+    "Other devices and OPlus ROM hardware were not tested."
+  ]
+}

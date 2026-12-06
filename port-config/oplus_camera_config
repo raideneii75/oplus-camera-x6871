@@ -18,7 +18,14 @@
   "VendorTag": "com.oplus.video.watermark.hal.new.support",
   "Type": "Byte",
   "Count": "1",
-  "Value": "1"
+  "Value": "0"
+},
+
+{
+  "VendorTag": "com.oplus.video.watermark.hal.support",
+  "Type": "Byte",
+  "Count": "1",
+  "Value": "0"
 },
 
 {
@@ -1767,7 +1774,7 @@
   "VendorTag": "com.oplus.camera.low.memory.livephoto.support",
   "Type": "Byte",
   "Count": "1",
-  "Value": "0"
+  "Value": "1"
 },
 
 {

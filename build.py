@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import zipfile
 import apk_zip as util
+from app_identity import APPLICATION_ID, VERSION_CODE
+from apk_identity import rewrite_manifest
 
 ROOT = Path(__file__).resolve().parent
 OLD = ROOT.parent / 'oplus_camera_fix'
@@ -23,14 +25,20 @@ TARGETS = {
  'com/oplus/ocs/camera/consumer/apsAdapter/config/AlgoSwitchConfig':['getPreviewConfig'],
  'kn/q0':['b4','Gj'],
  'com/oplus/ocs/camera/producer/mode/VideoMode':['updateStageParameterBuilder','getSurfaceSize','getUseCase'],
+ 'com/oplus/ocs/camera/producer/mode/PhotoMode':['getSurfaceFormatBySurfaceType'],
+ 'com/oplus/ocs/camera/producer/mode/NightMode':['createRequestTag'],
+ 'com/oplus/ocs/camera/common/util/Util':['buildJpegImage'],
  'com/oplus/ocs/camera/appinterface/CameraPreviewCallbackAdapter$PreviewResult$Builder':['build'],
  'xh/q1$c':['run'],
+ 'rg/a':['process'],
+ 'oe/f':['n1','setFeatureValue'],
  'com/oplus/ocs/camera/ipusdk/processunit/filter/FilterProcessUnitSDK':['setGrainAmount','setGrainParam','setVignetteParam','drawPreviewVignette'],
  'an/v0':['Ef','P7'],
  'com/oplus/ocs/camera/producer/mode/PortraitMode':['getMainCameraPictureSize','getSurfaceSize','updateStageParameterBuilder'],
  'qb/j':['b'], 'com/oplus/camera/Camera':['o0','onKeyUp'],
  'eu/d':['e'], 'lm/p0':['k','p'], 'com/oplus/camera/module/BaseMode':['Fe'],
- 'tp/j2':['e'], 'com/oplus/camera/util/AndroidTestAdapter':['onClickThumbnail'],
+  'tp/j2':['e'], 'com/oplus/camera/util/AndroidTestAdapter':['onClickThumbnail'],
+  'com/oplus/camera/feature/arch/mvp/u':['getFeatureDefaultValue'],
  'com/oplus/camera/helper/GalleryHelper':['o'],
  'com/oplus/camera/feature/zoom/ui/j':['G'],
  'com/oplus/camera/feature/zoom/ui/f':['a'],
@@ -51,12 +59,15 @@ EXTRAS = ['com/oplus/camera/MyApplication',
  'od/n1',
  'android/app/OplusActivityTaskManager','android/os/OplusManager',
  'com/oplus/ocs/camera/configure/CameraConfigure',
-  'ra/u3','k9/s','tp/x1',
+  'ra/u3','k9/s','tp/x1','com/oplus/camera/module/a',
+  'com/oplus/ocs/camera/metadata/parameter/CaptureRequestBuilderProxy',
  'android/hardware/display/OplusosDisplayManager',
   'com/oplus/ocs/camera/producer/info/CameraCharacteristicsWrapper',
   'ya/f', 'com/oplus/camera/feature/defer/a',
   'com/oplus/ocs/camera/common/util/Util',
-  'com/oplus/hardware/camera2/OplusCaptureResultManager',
+   'com/oplus/hardware/camera2/OplusCaptureResultManager',
+    'xh/q1', 'zi/d',
+    'com/oplus/ocs/camera/producer/device/Camera2Impl',
 ]
 
 HOST_DEX=ROOT/'host-dex'
@@ -81,6 +92,8 @@ def configure_host_streams():
     config['feature_operation_mode']=standard_session(config['feature_operation_mode'])
     config['support_default_video_sizes']=['3840X2160','1920X1080','1280X720']
     config['mode_type_feature_max_video_size']['video_mode']['rear_main']['default']=['3840X2160','3840X2160']
+    for feature in ['video_stabilization','super_stabilization']:
+        config['mode_type_feature_max_video_size']['video_mode']['rear_main'][feature]=['3840X2160','3840X2160']
     # APS-free captures use the SDK's YUV-to-JPEG path. Donor RAW/tuning
     # surfaces require its own HAL and cannot be configured on XOS.
     for name,surfaces in config['usecase_info'].items():
@@ -178,6 +191,9 @@ def compile_helpers():
                     result = WatermarkDiagnostics.run(action, loader); break;
 '''+diagnostic)
             text=text.replace('        NoiseReductionCompat.install(module, loader);','')
+            text=text.replace('                case "state": break;', '''                case "feature-state": result = FeatureDiagnostics.describe(adapter, loader); break;
+                 case "capture": result = FeatureDiagnostics.capture(adapter); break;
+                 case "state": break;''')
             zoom_diagnostics='                case "state": break;'
             text=text.replace(zoom_diagnostics,'''                case "zoom-state":
                 case "zoom-smooth-on":
@@ -198,16 +214,32 @@ def compile_helpers():
             text=text.replace('newInstance(1920, 1080);\n                    Object pair',
                               'newInstance(1280, 720);\n                    Object pair')
             text=text.replace('Host 4K60 preview size: 1920x1080;', 'Host 4K60 preview size: 1280x720;')
-            text=text.replace('/data/user/0/com.oplus.camera/files/oplusfix-command.txt','/data/user/0/com.oplus.camera1/files/oplusfix-command.txt')
+            preview_gate='''if (!Boolean.TRUE.equals(invoke(mode, "is4K", invoke(chain, "getArg", 3)))
+                            || !Boolean.TRUE.equals(invoke(mode, "is4k60fps", invoke(chain, "getArg", 3)))) return original;'''
+            if text.count(preview_gate)!=1:raise RuntimeError('Missing SDK video preview gate')
+            text=text.replace(preview_gate,'if (!VideoCompat.useSmallPreview(mode, String.valueOf(invoke(chain, "getArg", 3)))) return original;')
+            text=text.replace('Host 4K60 preview size: 1280x720; recording remains 3840x2160',
+                              'Host video preview: 1280x720; recording dimensions are unchanged')
+            text=text.replace('/data/user/0/com.oplus.camera/files/oplusfix-command.txt','/data/user/0/'+APPLICATION_ID+'/files/oplusfix-command.txt')
         if p.name=='MotionCompat.java':
             audit_anchor='        if (raw != null && image == null) {'
             if text.count(audit_anchor)!=1:raise RuntimeError('Missing zoom sensor audit anchor')
-            text=text.replace(audit_anchor,audit_anchor+'\n            ZoomCompat.audit(raw);')
+            text=text.replace(audit_anchor,audit_anchor+'\n            ZoomCompat.audit(raw);\n            NightCompat.audit(raw);')
             text=text.replace('invoke(Class.forName("com.port.camera.HostDecision", false, loader), "apply", builder, tag);','PreviewDecision.apply(builder, tag, loader);')
+            preview_tag='            Object tag = invoke(invoke(raw, "getRequest"), "getTag");'
+            if text.count(preview_tag)!=1:raise RuntimeError('Missing raw preview decision anchor')
+            text=text.replace(preview_tag,preview_tag+'\n            if (NightCompat.isNight(tag)) PreviewDecision.apply(builder, tag, loader);')
             text=text.replace('Class<?> capture = Class.forName("android.hardware.camera2.CaptureResult");',
                                'VideoCompat.audit(raw);\n                    Class<?> capture = Class.forName("android.hardware.camera2.CaptureResult");')
         if p.name=='CameraCompat.java':
             capture_tag='            current.tag = call(request, "getTag");'
+            rotation='            int rotation = ((Number) field(current.tag, "mOrientation")).intValue();'
+            if text.count(rotation)!=1:raise RuntimeError('Missing JPEG orientation anchor')
+            text=text.replace(rotation,rotation+'''
+            if (NightCompat.isNativeJpeg(current.image)) {
+                rotation = NightCompat.jpegRotation(jpeg, current.loader);
+                setField(current.image, "mOrientation", rotation);
+            }''')
             watermark_call='WatermarkCompat.applySavedPhotoWatermark(jpeg, current.loader)'
             if text.count(capture_tag)!=1 or text.count(watermark_call)!=1:raise RuntimeError('Missing capture watermark metadata anchors')
             text=text.replace('        Object tag;','        Object tag;\n        Object captureResult;')
@@ -235,7 +267,7 @@ def compile_helpers():
 
 def main():
     prepare_host()
-    run('javac','-cp',TOOL_CP,ROOT/'SmaliBuild.java',ROOT/'DexMerge.java',ROOT/'PortInspect.java')
+    run('javac','-cp',TOOL_CP,ROOT/'SmaliBuild.java',ROOT/'DexMerge.java',ROOT/'PortInspect.java',ROOT/'PackageRewrite.java')
     mapping=extract_smali()
     compile_helpers()
     work=ROOT/'smali';work.mkdir(exist_ok=True)
@@ -247,6 +279,51 @@ def main():
         for name in TARGETS.get(owner,[]):
             pattern=rf'(?ms)^(\.method [^\n]* {re.escape(name)}\([^\n]*)\n(.*?^\.end method)'
             text=re.sub(pattern,lambda m:wrap(owner,m[1],m[2]),text)
+        if owner=='com/oplus/ocs/camera/producer/device/Camera2Impl':
+            pattern=r'(?ms)^\.method public closeOldSession\(\)V\n.*?^\.end method'
+            methods=list(re.finditer(pattern,text))
+            if len(methods)!=1:raise RuntimeError('Missing outgoing Camera2 session close')
+            original=methods[0].group()
+            marker='    invoke-virtual {v2}, Landroid/hardware/camera2/CameraCaptureSession;->close()V'
+            if original.count(marker)!=1:raise RuntimeError('Missing outgoing session close call')
+            replacement='    invoke-static {v2}, Loplusfix/CameraSessionCompat;->closeForReplacement(Ljava/lang/Object;)V'
+            text=text[:methods[0].start()]+original.replace(marker,replacement)+text[methods[0].end():]
+        if owner=='xh/q1':
+            marker='    const-string v2, "/data/vendor/camera_process/"'
+            if text.count(marker)!=1:raise RuntimeError('Missing Live Photo cache root')
+            text=text.replace(marker,'    invoke-static {}, Loplusfix/PortRuntime;->livePhotoCacheRoot()Ljava/lang/String;\n\n    move-result-object v2')
+        if owner=='zi/d':
+            pattern=r'invoke-interface (\{[^\n]+\}), Lcom/oplus/hardware/camera2/OplusCaptureResult;->get\(Landroid/hardware/camera2/CaptureResult\$Key;\)Ljava/lang/Object;'
+            text,count=re.subn(pattern,r'invoke-static \1, Loplusfix/PortRuntime;->optionalCaptureResult(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;',text)
+            if count!=4:raise RuntimeError(('Missing Panorama optional EXIF keys',count))
+        if owner=='com/oplus/ocs/camera/metadata/parameter/CaptureRequestBuilderProxy':
+            marker='    invoke-virtual {p0}, Landroid/hardware/camera2/CaptureRequest$Builder;->build()Landroid/hardware/camera2/CaptureRequest;'
+            if text.count(marker)!=1:raise RuntimeError('Missing final Camera2 request-build bridge')
+            text=text.replace(marker,'    invoke-static {p0}, Loplusfix/PortRuntime;->buildRequest(Ljava/lang/Object;)Ljava/lang/Object;')
+            text=text.replace('    move-result-object p0\n\n    return-object p0\n.end method',
+                              '    move-result-object p0\n\n    check-cast p0, Landroid/hardware/camera2/CaptureRequest;\n\n    return-object p0\n.end method',1)
+        if owner=='com/oplus/camera/module/a':
+            # Retain native crop zoom at the rear EIS gate. ConfigCompat scopes
+            # the all-FPS/4K extension to the X6871 vendor session.
+            pattern=r'(?ms)^\.method public getSupportFunction\(Ljava/lang/String;\)Z\n.*?^\.end method'
+            methods=list(re.finditer(pattern,text))
+            if len(methods)!=1:raise RuntimeError('Missing native video feature-support method')
+            original=methods[0].group()
+            marker='''    const-string v2, "com.oplus.feature.video.super.eis.all.fps.support"
+
+    const/4 v3, 0x0
+
+    invoke-static {v2, v3, v3}, Lcom/oplus/camera/configure/CameraConfig;->d(Ljava/lang/String;ZZ)Z
+
+    move-result v2'''
+            if original.count(marker)!=1:raise RuntimeError('Missing donor stabilized-zoom restriction')
+            replacement=marker+'''
+
+    if-nez v2, :port_stabilized_zoom_ready
+    invoke-static/range {p0 .. p0}, Loplusfix/VideoCompat;->supportsStabilizedZoom(Ljava/lang/Object;)Z
+    move-result v2
+    :port_stabilized_zoom_ready'''
+            text=text[:methods[0].start()]+original.replace(marker,replacement)+text[methods[0].end():]
         if owner=='com/oplus/camera/feature/zoom/ui/j':
             if '.method public final p$original(FFZZZZ)V' not in text:
                 raise RuntimeError('Missing prepared baseline original zoom method')
@@ -281,7 +358,7 @@ def main():
             text=replace_method(text,'getSupportFeature','    const/4 v0, 0x1\n    return v0') if False else text
             text=re.sub(r'(?ms)^(\.method private static getSupportFeature\([^\n]*\n).*?^\.end method',
                         r'\1    .locals 1\n    const/4 v0, 0x1\n    return v0\n.end method',text)
-            text=text.replace('"com.oplus.camera"','"com.oplus.camera1"')
+            text=text.replace('"com.oplus.camera"','"'+APPLICATION_ID+'"')
         if owner=='com/oplus/ocs/camera/consumer/apsAdapter/adapter/ApsUtils':
             text=replace_method(text,'getConfigJsonDirectory','    invoke-static {}, Loplusfix/PortRuntime;->configDir()Ljava/lang/String;\n    move-result-object v0\n    return-object v0')
             text=text.replace('"/etc/camera/config/"','"/"')
@@ -304,7 +381,7 @@ def main():
         # The full camera client uses internal preview callbacks. Recognize its
         # standalone package so the SDK does not require an external surface.
         if owner=='com/oplus/ocs/camera/common/util/Util':
-            text=text.replace('"com.oplus.camera"','"com.oplus.camera1"')
+            text=text.replace('"com.oplus.camera"','"'+APPLICATION_ID+'"')
         if owner=='com/oplus/hardware/camera2/OplusCaptureResultManager':
             # The donor SDK added a frame timestamp to this abstract contract.
             text=text.replace('obtainOplusCaptureResult(Landroid/hardware/camera2/CaptureResult;I)',
@@ -340,14 +417,27 @@ def main():
         run('java','-Xmx768m','-cp',CP,'SmaliBuild',work/dex,small)
         run('java','-Xmx768m','-cp',CP,'DexMerge',HOST_DEX/dex,small,patched/dex)
         fingerprint.write_text(digest)
+    identity=ROOT/'identity-dex';identity.mkdir(exist_ok=True)
+    inputs=identity/'before';inputs.mkdir(exist_ok=True)
+    output_dex=identity/'after';output_dex.mkdir(exist_ok=True)
+    with zipfile.ZipFile(BASE) as src:
+        manifest,aliases,manifest_changes=rewrite_manifest(src.read('AndroidManifest.xml'),APPLICATION_ID,VERSION_CODE)
+        names={n for n in src.namelist() if re.fullmatch(r'classes\d*\.dex',n)}|{'classes43.dex','classes44.dex'}
+        for name in sorted(names):
+            source=(ROOT/'helper-dex/classes.dex') if name=='classes43.dex' else (HOST_DEX/name) if name=='classes44.dex' or name in {'classes38.dex','classes39.dex','classes40.dex'} and name not in changed else (patched/name) if name in changed else None
+            (inputs/name).write_bytes(source.read_bytes() if source else src.read(name))
+    mapping=identity/'package-map.tsv'
+    mapping.write_text(''.join(a+'\t'+b+'\n' for a,b in sorted(aliases.items())))
+    run('java','-Xmx768m','-cp',CP,'PackageRewrite',inputs,output_dex,mapping,APPLICATION_ID)
+    (identity/'manifest-changes.json').write_text(json.dumps(manifest_changes,indent=2)+'\n')
     unsigned=ROOT/'camera-unsigned.apk'
     with zipfile.ZipFile(BASE) as src,zipfile.ZipFile(unsigned,'w') as out:
         for entry in src.infolist():
             if entry.filename.upper().startswith('META-INF/') and entry.filename.upper().endswith(('.SF','.RSA','.DSA','.EC','.MF')):continue
-            data=(patched/entry.filename).read_bytes() if entry.filename in changed else (HOST_DEX/entry.filename).read_bytes() if entry.filename in {'classes38.dex','classes39.dex','classes40.dex'} else src.read(entry)
+            data=manifest if entry.filename=='AndroidManifest.xml' else (output_dex/entry.filename).read_bytes() if entry.filename in names else src.read(entry)
             util.write_bytes(out,entry.filename,data,entry.date_time,entry.compress_type,entry)
-        util.write_bytes(out,'classes43.dex',(ROOT/'helper-dex/classes.dex').read_bytes(),compress_type=zipfile.ZIP_STORED)
-        util.write_bytes(out,'classes44.dex',(HOST_DEX/'classes44.dex').read_bytes(),compress_type=zipfile.ZIP_STORED)
+        util.write_bytes(out,'classes43.dex',(output_dex/'classes43.dex').read_bytes(),compress_type=zipfile.ZIP_STORED)
+        util.write_bytes(out,'classes44.dex',(output_dex/'classes44.dex').read_bytes(),compress_type=zipfile.ZIP_STORED)
         for p in sorted((ROOT/'port-config').iterdir()):
             util.write_bytes(out,'assets/port-config/'+p.name,p.read_bytes())
         included=set(src.namelist())

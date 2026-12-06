@@ -1,4 +1,42 @@
-# Development source checkpoint — through build 31
+# OPlus Camera release notes
+
+## Build 39 — standalone Lakap package
+
+December 6, 2026. OPlus Camera **7.006.337** for Infinix GT 20 Pro / X6871,
+Android 15 ARM64. Application ID: **`com.port.lakap`**, version code **60039**.
+
+- Installs independently of the ROM's OPlus Camera and the earlier
+  `com.oplus.camera1` port. App-owned providers, custom permissions, task
+  affinities, actions and internal package references use the new identity.
+  Component class names and donor resource identifiers retain their original
+  namespaces.
+- Carries the X6871 rear video changes from build38: Ultra Steady retains
+  1080p60 / 4K60 selections, the preview uses 1280x720 for rear 60-FPS/UHD
+  sessions, and the encoder keeps the requested output size. Vendor antiVideo,
+  high-FPS and stock video mode controls are applied together; OIS remains
+  independent.
+- Retains native stabilized crop zoom, configurable smooth zoom, OnePlus
+  watermarks and the gallery handoff from earlier builds.
+- Includes the intervening single-frame stock Night JPEG bridge, private
+  Motion Photo cache, optional Panorama metadata handling and session teardown
+  adaptation. Night quality and Panorama lifecycle still need further work.
+- Handles the specific missing APS engine failure in optional effects by
+  retaining the ordinary preview and showing an availability notice. This does
+  not implement APS-dependent effects.
+- Includes package/DEX verification and 39 synthetic video policy cases in
+  `checks/`. Updated prepared inputs include the two additional Panorama
+  libraries; signing keys and personal device evidence are excluded.
+
+Install this APK as a new app and grant its camera, microphone and media
+permissions. Preferences from either previous package are not migrated.
+
+This is a prerelease. Selecting 60 FPS does not guarantee 60 encoded FPS;
+recording can still feel heavy, especially at 4K60. Visual stabilization,
+sustained recording, Night processing quality, Panorama teardown, Lens and
+latest-thumbnail refresh remain open. Exact release checks and measured rates
+are in [VALIDATION.md](VALIDATION.md); asset hashes are in `SHA256SUMS`.
+
+## Development source checkpoint — through build 31
 
 December 5, 2026. X6871 source backup before investigating a Note 30 report of missing zoom with stabilization enabled. No new APK release is published by this checkpoint; build 15 remains available as the baseline.
 

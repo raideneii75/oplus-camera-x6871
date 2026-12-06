@@ -36,7 +36,7 @@ def main():
         try:
             root('am force-stop '+PKG)
             print(root('am start -W -n '+PKG+'/com.oplus.camera.Camera '
-                       '-a com.oplus.camera.action.SHORTCUT_TYPE_MENU --ez oplusfix_diagnostics true --ei android.intent.extras.CAMERA_FACING '+camera+' --ei mode '+str(MODES[a.mode])))
+                       '-a '+PKG+'.action.SHORTCUT_TYPE_MENU --ez oplusfix_diagnostics true --ei android.intent.extras.CAMERA_FACING '+camera+' --ei mode '+str(MODES[a.mode])))
             time.sleep(a.settle)
             require_camera()
             opened=re.findall(r'openCameraDevice, cameraId: ([0-9]+)',(EVIDENCE/(a.label+'.log')).read_text(errors='replace'))

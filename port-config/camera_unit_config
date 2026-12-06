@@ -543,12 +543,12 @@
     "video_mode": {
       "rear_main": {
         "video_stabilization": [
-          "1920X1080",
-          "1920X1080"
+          "3840X2160",
+          "3840X2160"
         ],
         "super_stabilization": [
-          "1920X1080",
-          "1920X1080"
+          "3840X2160",
+          "3840X2160"
         ],
         "default": [
           "3840X2160",

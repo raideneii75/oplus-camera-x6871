@@ -9,6 +9,7 @@ import static oplusfix.FeatureCompat.*;
 
 public final class PortRuntime {
     private static boolean installed;
+    private static final Set<String> absentPanoramaKeys=Collections.synchronizedSet(new HashSet<String>());
     public static Object context;
     public static String configDir() {
         try { return new File((File) invoke(context, "getFilesDir"), "camera-config").getAbsolutePath(); }
@@ -58,6 +59,49 @@ public final class PortRuntime {
         } catch(Throwable error) { error("Port adaptation failed: "+owner+"."+name,error); }
     }
     private static void core(PortBridge.Module module, ClassLoader loader) {
+        for(String method:new String[]{"n1","setFeatureValue"})
+            add(module,loader,"oe.f",method,chain -> {
+                VideoUiCompat.prepare(invoke(chain,"getThisObject"),invoke(chain,"getArg",0),invoke(chain,"getArg",1));
+                return invoke(chain,"proceed");
+            });
+        add(module,loader,"rg.a","process",chain -> EffectCompat.process(chain,loader));
+        add(module,loader,"com.oplus.ocs.camera.common.util.Util","buildJpegImage",chain -> {
+            Object image=invoke(chain,"getArg",0);
+            if(image!=null&&Integer.valueOf(256).equals(invoke(image,"getFormat")))
+                return NightCompat.jpegImage(image,String.valueOf(invoke(chain,"getArg",1)),loader);
+            return invoke(chain,"proceed");
+        });
+        add(module,loader,"com.oplus.ocs.camera.producer.mode.NightMode","createRequestTag",chain -> {
+            Object tag=invoke(chain,"proceed");
+            NightCompat.prepareTag(tag);
+            return tag;
+        });
+        add(module,loader,"com.oplus.ocs.camera.producer.mode.PhotoMode","getSurfaceFormatBySurfaceType",chain -> {
+            Object mode=invoke(chain,"getThisObject");
+            String surface=String.valueOf(invoke(chain,"getArg",0));
+            String cameraType=String.valueOf(invoke(chain,"getArg",1));
+            String camera=String.valueOf(invoke(chain,"getArg",2));
+            if(mode.getClass().getName().equals("com.oplus.ocs.camera.producer.mode.NightMode")
+                    && NightCompat.jpegSurface(surface,cameraType,camera)){
+                return 256;
+            }
+            return invoke(chain,"proceed");
+        });
+        add(module,loader,"com.oplus.camera.feature.arch.mvp.u","getFeatureDefaultValue",chain -> {
+            Object key=invoke(chain,"getArg",0);
+            String name=key instanceof String?(String)key:String.valueOf(invoke(key,"getName"));
+            Object type=key instanceof String?invoke(chain,"getArg",1):invoke(key,"getType");
+            if(("com.oplus.feature.video.super.eis.support".equals(name)
+                    || "com.oplus.feature.video.eis.support".equals(name)
+                    || "com.oplus.feature.front.eis.support".equals(name))&&type==Boolean.class){
+                Object presenter=invoke(chain,"getThisObject");
+                String camera="com.oplus.feature.front.eis.support".equals(name)?"1":String.valueOf(invoke(presenter,"getCameraId"));
+                boolean enabled=VideoCompat.supportsEis(camera);
+                log("Host EIS feature default: camera="+camera+" mode="+invoke(presenter,"getCameraMode")+" key="+name+" enabled="+enabled);
+                return enabled;
+            }
+            return invoke(chain,"proceed");
+        });
         add(module,loader,"com.oplus.ocs.camera.ipuapi.process.watermark.WatermarkProcessUnit","initWithoutAPS",chain -> {
             Object result=invoke(chain,"proceed");
             OriginalWatermark.initializePreview(invoke(chain,"getThisObject"),invoke(chain,"getArg",0),invoke(chain,"getArg",1),loader);
@@ -66,7 +110,10 @@ public final class PortRuntime {
         add(module,loader,"com.oplus.ocs.camera.ipuapi.process.watermark.WatermarkProcessUnit","processOldWatermarkForGallery",chain ->
                 OriginalWatermark.preview(invoke(chain,"getThisObject"),invoke(chain,"getArg",1),invoke(chain,"getArg",2),loader));
         add(module,loader,"com.oplus.ocs.camera.consumer.ConsumerImpl$InnerCameraPictureCallbackAdapter$5","run",chain -> {
-            Object previous=CameraCompat.beginCapture(invoke(chain,"getThisObject"));
+            Object task=invoke(chain,"getThisObject");
+            Object captureResult=field(task,"val$captureResult");
+            if(captureResult!=null)NightCompat.audit(captureResult);
+            Object previous=CameraCompat.beginCapture(task);
             try { return invoke(chain,"proceed"); } finally { CameraCompat.endCapture(previous); }
         });
         add(module,loader,"com.oplus.ocs.camera.consumer.ConsumerImpl$InnerCameraPictureCallbackAdapter","startCapture",chain -> {
@@ -117,7 +164,28 @@ public final class PortRuntime {
         });
     }
     public static Object buildRequest(Object builder) throws Throwable {
-        return invoke(builder,"build");
+        Object request=invoke(builder,"build");
+        return NightCompat.update(builder,request)?invoke(builder,"build"):request;
+    }
+    public static String livePhotoCacheRoot() {
+        try {
+            File root=new File((File)invoke(context,"getCacheDir"),"camera_process");
+            if(!root.isDirectory()&&!root.mkdirs())throw new IOException("Live Photo cache directory");
+            log("Host Live Photo cache: "+root.getAbsolutePath());
+            return root.getAbsolutePath()+File.separator;
+        } catch(Throwable error) {throw new IllegalStateException("Cannot create private Live Photo cache",error);}
+    }
+    public static Object optionalCaptureResult(Object result,Object key) throws Throwable {
+        try {return invoke(result,"get",key);}
+        catch(IllegalArgumentException missing) {
+            String name=String.valueOf(invoke(key,"getName"));
+            if(name.startsWith("android.")||missing.getMessage()==null
+                    ||!missing.getMessage().contains("Could not find tag for key"))throw missing;
+            // Only PanoExifUtil uses this bridge. Its existing builder accepts
+            // absent optional vendor fields and keeps real standard aperture.
+            if(absentPanoramaKeys.add(name))log("Panorama optional host metadata absent: "+name);
+            return null;
+        }
     }
     public static boolean putSystemInt(Object resolver,String key,int value) throws Throwable {
         if("oplus.camera.flash".equals(key)) return false;
