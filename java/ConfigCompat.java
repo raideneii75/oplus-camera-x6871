@@ -12,6 +12,10 @@ public final class ConfigCompat {
         }catch(Exception ignored){return null;}
     }
     public static Boolean override(String key) {
+        if("com.oplus.feature.video.4k.support".equals(key)) {
+            Boolean available=VideoEncoderCompat.supports4k();
+            return available!=null?available:true;
+        }
         if("com.oplus.camera.livephoto.enable.eis".equals(key)
                  || "com.oplus.camera.livephoto.enable.frc".equals(key)
                  || "com.oplus.camera.livephoto.enable.pack.p010".equals(key)
@@ -29,7 +33,6 @@ public final class ConfigCompat {
         if("com.oplus.camera.livephoto.support".equals(key)
                 || "com.oplus.camera.low.memory.livephoto.support".equals(key)
                 || "com.oplus.video.watermark.support".equals(key)
-                || "com.oplus.feature.video.4k.support".equals(key)
                 || "com.oplus.feature.googlelens.support".equals(key)
                 || "com.oplus.feature.super.text.cpu.process".equals(key))return true;
         return null;

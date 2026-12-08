@@ -13,9 +13,9 @@ Experimental port of OPlus Camera **7.006.337** (`com.port.lakap`) for the **Inf
 
 **Tested on: Infinix GT 20 Pro XOS 15**
 
-Current prerelease: [build 39](https://github.com/raideneii75/oplus-camera-x6871/releases/tag/test-20261206-build39). Earlier releases, including [build 31](https://github.com/raideneii75/oplus-camera-x6871/releases/tag/test-20261205-build31), remain available.
+Current final release: [build 43](https://github.com/raideneii75/oplus-camera-x6871/releases/tag/final-20261208-build43). Earlier releases, including [build 39](https://github.com/raideneii75/oplus-camera-x6871/releases/tag/test-20261206-build39), remain available.
 
-Build 39 installs as a separate application, avoiding the package, provider and app-owned permission names of the ROM's OPlus Camera. Java component names retain their donor namespace. This change does not require replacing a system APK or using the ROM's signing certificate. Settings start fresh for the new application ID.
+Build 43 installs as a separate application, avoiding the package, provider and app-owned permission names of the ROM's OPlus Camera. Java component names retain their donor namespace. This change does not require replacing a system APK or using the ROM's signing certificate. Settings start fresh for the new application ID.
 
 ## Fixed / working
 
@@ -24,6 +24,7 @@ Build 39 installs as a separate application, avoiding the package, provider and 
 - [x] Rear and front Photo / Portrait JPEG saving.
 - [x] Rear Night JPEG saving.
 - [x] Correct 4K output resolution, with separate preview and encoder sizes.
+- [x] Build 43 checks the host's SDR 4K encoder before recording, switches between HEVC and AVC when one is unavailable, and falls back to 1080p when neither codec can provide 4K.
 - [x] Stock Transsion OIS support and stabilizer switch connected to the phone's anti-shake control.
 - [x] X6871 rear Ultra Steady retains the selected 1080p60 / 4K60 format, with separate preview and encoder sizes. Actual 60 FPS and visual stabilization quality remain experimental.
 - [x] Configurable smooth button zoom and hold-to-expand dial with direct dragging in Photo and OIS-only Video.
@@ -42,12 +43,13 @@ Build 39 installs as a separate application, avoiding the package, provider and 
 - [ ] Secure-camera gallery handling and alternate-viewer fallbacks.
 - [ ] Panorama after saving and mode changes; a previous build saved an image and then crashed during session teardown.
 - [ ] APS-dependent effects, including Softlight — unavailable on this host; affected load failures fall back to the ordinary preview.
+- [ ] Build 43's 4K codec fallback still needs a real recording test on the reporting device. The build was validated by package checks and synthetic codec cases; it was not installed on that device by the build workflow.
 
-Some checks come from earlier builds whose changes are retained; not every mode was retested on build 39. Measured results and test coverage: [VALIDATION.md](VALIDATION.md). See [RELEASE_NOTES.md](RELEASE_NOTES.md) and [VIDEO_FIX_BUILD38.md](VIDEO_FIX_BUILD38.md) for the inherited video work. Compatibility with other devices is not established by X6871 results.
+Some checks come from earlier builds whose changes are retained; not every mode was retested on build 43. Measured results and test coverage: [VALIDATION.md](VALIDATION.md). See [RELEASE_NOTES.md](RELEASE_NOTES.md) and [VIDEO_FIX_BUILD38.md](VIDEO_FIX_BUILD38.md) for the inherited video work. Compatibility with other devices is not established by X6871 results.
 
 ## Install
 
-Download `OplusCamera_7.006.337_X6871_build39_lakap.apk` from this repository's [Releases](https://github.com/raideneii75/oplus-camera-x6871/releases). Install normally and grant the camera, microphone and media permissions when requested. Build 39 coexists with `com.oplus.camera` and the older `com.oplus.camera1` port. It does not migrate their preferences. Future `com.port.lakap` builds signed with the same port certificate can update it:
+Download `OplusCamera_7.006.337_X6871_build43_4k-fix.apk` from this repository's [Releases](https://github.com/raideneii75/oplus-camera-x6871/releases). Install normally and grant the camera, microphone and media permissions when requested. Build 43 coexists with `com.oplus.camera` and the older `com.oplus.camera1` port. It does not migrate their preferences. Future `com.port.lakap` builds signed with the same port certificate can update it:
 
 ```sh
 pm install -r /path/to/camera.apk
@@ -70,7 +72,7 @@ export CAMERA_KEY_PASSWORD="$CAMERA_KEYSTORE_PASSWORD"
 python build.py
 ```
 
-Output: `OplusCamera_NordCE6Lite_X6871.apk` (legacy filename). Updating an existing installation requires the same signing certificate.
+Output: `OplusCamera_NordCE6Lite_X6871.apk` (legacy filename). Build 43 uses version code `60043`. Updating an existing installation requires the same signing certificate.
 
 The input archive contains an existing port baseline; rebuilding from a clean donor ROM is not automated. `sources.json` records the original sources; `build-inputs.json` verifies the distributed inputs. Java helpers are included in `compat-java/` and `java/`.
 

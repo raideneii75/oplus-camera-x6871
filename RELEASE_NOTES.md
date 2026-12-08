@@ -1,5 +1,31 @@
 # OPlus Camera release notes
 
+## Build 43 — final X6871 4K compatibility build
+
+December 8, 2026. OPlus Camera **7.006.337** for Infinix GT 20 Pro / X6871,
+Android 15 ARM64. Application ID: **`com.port.lakap`**, version code **60043**.
+
+- Investigates the reported 4K freeze from `camera-crash.txt`, where the host
+  repeatedly tried a 3840x2160 HEVC recorder even though the available encoder
+  reported a 2560x1440 limit.
+- Checks the actual recorder FPS getter during cold start, admits the available
+  HEVC or AVC encoder, retries after a surface-prepare failure, and lowers SDR
+  `commonVideo` to 1080p when neither codec can provide the selected 4K mode.
+- Keeps HDR and unrecognized modes on their donor path and preserves the
+  original recorder bodies. Package, DEX, permission and synthetic codec checks
+  passed: 115 encoder assertions, 39 video-policy cases, 20 optional OPlus
+  permission scenarios and 10 compatibility-hook checks.
+
+The APK is **234027470 bytes** with SHA-256
+`8352878953fdad3740019da07dde592a1207e868c68eaf8094320c17f5fae61f`.
+Signature Scheme v3, ZIP CRC, four-byte alignment and the application/provider
+identity audit passed. The 4K fallback was not installed or runtime-tested on
+the reporting device by this build workflow, so the first test should be a
+short 4K recording followed by a check of the saved file.
+
+Some parts are still buggy; you can fix them yourselves and claim them as you
+like: *ada sebagian masih ngebug, kalian bisa fix sendiri dan claim sesuka hati.*
+
 ## Build 39 — standalone Lakap package
 
 December 6, 2026. OPlus Camera **7.006.337** for Infinix GT 20 Pro / X6871,

@@ -1,5 +1,35 @@
 # X6871 validation
 
+## Build 43 — December 8, 2026
+
+Target: Infinix GT 20 Pro / X6871, Android 15 (SDK 35), ARM64.
+Application ID: `com.port.lakap`; version code: `60043`.
+
+Build 43 addresses the reported 4K freeze path in which the recorder requested
+3840x2160 at 30 FPS with HEVC while the host encoder exposed a 2560x1440 limit.
+The compatibility layer uses the recorder's virtual FPS getter, probes SDR HEVC
+and AVC capabilities, retries an alternate codec after a matching surface
+prepare failure, and downgrades ordinary SDR 4K to 1080p when both codecs lack
+usable 4K support. HDR, other modes and unknown probe results retain the donor
+choice.
+
+Release APK: `OplusCamera_7.006.337_X6871_build43_4k-fix.apk`, **234027470 bytes**.
+SHA-256: `8352878953fdad3740019da07dde592a1207e868c68eaf8094320c17f5fae61f`.
+
+The package checks passed: ZIP CRC and four-byte alignment, APK Signature
+Scheme v3, 20 local providers, seven declared permissions, 51 manifest identity
+changes, 70 identity aliases, no provider collisions, and 44-Dex identity audit
+(`45297` semantically unchanged classes and `107` identity-only classes).
+Synthetic checks passed with 115 video-encoder assertions, 39 video-policy
+cases, 20 optional OPlus permission scenarios, and 10 compatibility hooks with
+four original video bodies preserved.
+
+The build workflow did not install or runtime-test this APK on the reporting
+device. Actual codec availability, saved 4K output and long-recording behavior
+still need a device test. Some parts are still buggy; you can fix them
+yourselves and claim them as you like: *ada sebagian masih ngebug, kalian bisa
+fix sendiri dan claim sesuka hati.*
+
 ## Build 39 — December 6, 2026
 
 Target: Infinix GT 20 Pro / X6871, Android 15 (SDK 35), ARM64.

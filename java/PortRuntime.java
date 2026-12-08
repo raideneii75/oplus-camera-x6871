@@ -10,6 +10,9 @@ import static oplusfix.FeatureCompat.*;
 public final class PortRuntime {
     private static boolean installed;
     private static final Set<String> absentPanoramaKeys=Collections.synchronizedSet(new HashSet<String>());
+    private static final Set<String> optionalOplusWarnings=Collections.synchronizedSet(new HashSet<String>());
+    private static volatile Boolean oplusWindowPermission;
+    private static volatile boolean floatingWindowWarningLogged;
     public static Object context;
     public static String configDir() {
         try { return new File((File) invoke(context, "getFilesDir"), "camera-config").getAbsolutePath(); }
@@ -58,7 +61,72 @@ public final class PortRuntime {
             }
         } catch(Throwable error) { error("Port adaptation failed: "+owner+"."+name,error); }
     }
+    private static boolean hasOplusWindowPermission() {
+        Boolean known=oplusWindowPermission;
+        if(known!=null)return known;
+        boolean granted=false;
+        try {
+            Object result=invoke(context,"checkSelfPermission","com.oplus.permission.safe.WINDOW");
+            granted=result instanceof Number&&((Number)result).intValue()==0;
+        } catch(Throwable error) { error("OPlus floating-window permission check failed",error); }
+        oplusWindowPermission=granted;
+        if(!granted)logFloatingWindowUnavailable("the OPlus WINDOW permission is not granted");
+        return granted;
+    }
+    private static boolean isWindowPermissionDenial(Throwable error) {
+        for(Throwable cause=error;cause!=null;cause=cause.getCause())
+            if(cause instanceof SecurityException&&cause.getMessage()!=null
+                    &&cause.getMessage().contains("com.oplus.permission.safe.WINDOW"))return true;
+        return false;
+    }
+    private static synchronized void logFloatingWindowUnavailable(String reason) {
+        if(floatingWindowWarningLogged)return;
+        floatingWindowWarningLogged=true;
+        log("Optional OPlus floating-window detection disabled: "+reason);
+    }
+    private static Object optionalFloatingWindowCall(Object chain,Object fallback) throws Throwable {
+        if(!hasOplusWindowPermission())return fallback;
+        try { return invoke(chain,"proceed"); }
+        catch(SecurityException denied) {
+            if(!isWindowPermissionDenial(denied))throw denied;
+            oplusWindowPermission=false;
+            logFloatingWindowUnavailable(denied.getMessage());
+            return fallback;
+        }
+    }
+    private static boolean hasOplusPermission(String permission) {
+        try {
+            Object result=invoke(context,"checkSelfPermission",permission);
+            return result instanceof Number&&((Number)result).intValue()==0;
+        } catch(Throwable error) {
+            error("OPlus permission check failed: "+permission,error);
+            return false;
+        }
+    }
+    private static Object optionalOplusCall(Object chain,String permission,String service,String feature) throws Throwable {
+        if(!hasOplusPermission(permission))return skipOptionalOplusCall(feature,"missing permission "+permission);
+        try { return invoke(chain,"proceed"); }
+        catch(SecurityException denied) {
+            String message=denied.getMessage();
+            if(message!=null&&(message.contains(permission)||(service!=null&&message.contains(service))))
+                return skipOptionalOplusCall(feature,denied.getMessage());
+            throw denied;
+        }
+    }
+    private static Object skipOptionalOplusCall(String feature,String reason) {
+        if(optionalOplusWarnings.add(feature))log("Optional OPlus feature disabled: "+feature+" ("+reason+")");
+        return null;
+    }
     private static void core(PortBridge.Module module, ClassLoader loader) {
+        add(module,loader,"com.oplus.camera.util.t1","a",chain -> optionalFloatingWindowCall(chain,Boolean.FALSE));
+        add(module,loader,"com.oplus.camera.util.t1","e",chain -> optionalFloatingWindowCall(chain,null));
+        add(module,loader,"com.oplus.camera.util.t1","g",chain -> optionalFloatingWindowCall(chain,null));
+        add(module,loader,"com.oplus.camera.aps.service.ApsService","addStageProtectInfo",chain ->
+                optionalOplusCall(chain,"oplus.permission.OPLUS_COMPONENT_SAFE",null,"camera stage protection"));
+        add(module,loader,"com.oplus.aiunit.core.service.ServiceManager","m",chain ->
+                optionalOplusCall(chain,"com.oplus.permission.safe.AUTHENTICATE","com.oplus.aiunit","AIUnit service connection"));
+        add(module,loader,"com.oplus.camera.util.Util$a","run",chain ->
+                optionalOplusCall(chain,"oplus.permission.OPLUS_COMPONENT_SAFE","com.oplus.athena","Athena scene notification"));
         for(String method:new String[]{"n1","setFeatureValue"})
             add(module,loader,"oe.f",method,chain -> {
                 VideoUiCompat.prepare(invoke(chain,"getThisObject"),invoke(chain,"getArg",0),invoke(chain,"getArg",1));
@@ -136,6 +204,12 @@ public final class PortRuntime {
             if(result==null && args.length>2) return ConfigCompat.fallbackPreview((String)args[0],((Number)args[1]).intValue());
             return result;
         });
+        add(module,loader,"kn.q0","Ej",chain ->
+                VideoEncoderCompat.select(invoke(chain,"getThisObject"),(String)invoke(chain,"proceed")));
+        add(module,loader,"kn.q0","X6",chain ->
+                VideoEncoderCompat.size(invoke(chain,"getThisObject"),(String)invoke(chain,"proceed")));
+        add(module,loader,"jn.b0","l",VideoEncoderCompat::surface);
+        add(module,loader,"jn.k0","f",VideoEncoderCompat::prepare);
         add(module,loader,"kn.q0","b4",chain -> VideoCompat.encoderFps(invoke(chain,"getThisObject"),((Number)invoke(chain,"proceed")).intValue()));
         add(module,loader,"kn.q0","Gj",chain -> {
             Object original=invoke(chain,"proceed");

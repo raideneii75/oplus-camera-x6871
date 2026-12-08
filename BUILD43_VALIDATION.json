@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "package": "com.port.lakap",
+  "version_code": 60043,
+  "bytes": 234027470,
+  "sha256": "8352878953fdad3740019da07dde592a1207e868c68eaf8094320c17f5fae61f",
+  "zip_crc": true,
+  "alignment_4": true,
+  "signature_v3": true,
+  "certificate_sha256": "fc65b69aa276d380b254f804208eef6b2780051f6c03e28247395a980d261b9a",
+  "local_providers": 20,
+  "declared_permissions": 7,
+  "manifest_identity_changes": 51,
+  "identity_aliases": 70,
+  "java_components_unchanged": true,
+  "provider_collisions_with_previous_package": [],
+  "dex_normalization": "Omitted ART-default static zero/false/null values (negative float/double zero retained); touching try regions with identical ordered handlers. Instructions and exception coverage are preserved.",
+  "dex_audit": "Package DEX audit passed: dexes=44 unchanged_classes=45297 identity_only_classes=107",
+  "video_policy": "Synthetic video policy cases passed: 39",
+  "video_encoder": "PASS: 115 video encoder assertions",
+  "optional_oplus_permissions": "PASS: 20 optional OPlus permission scenarios",
+  "compatibility_hooks": "PASS: 10 compatibility hooks; 4 original video bodies preserved; recorder FPS, size and 4K feature gates wired",
+  "saved_apk": "/sdcard/oplus-cam/OplusCamera_7.006.337_X6871_build43_4k-fix.apk",
+  "previous_apks_preserved": {
+    "OplusCamera_7.006.337_X6871_build40_window-fix.apk": "b1ca90dfa151369446f46ae6e7fa40a9195682315235297ae57e7080f20ca3bf",
+    "OplusCamera_7.006.337_X6871_build41_oplus-permission-fix.apk": "6d0b096bba37b5de3110522683cf896ad4377657ab26528f1eb276337784c2fb",
+    "OplusCamera_7.006.337_X6871_build42_video-fix.apk": "c989f8b85bcc02a6071c98675be59a476b98bfba081a0ec77ddd40bc0099639a"
+  },
+  "regression": "build42 failed the cold-start FPS fixture before the patch; build43 passes",
+  "evidence_log": "/sdcard/Download/Nekogram/camera-crash.txt",
+  "device_test": "Not installed or tested on the reporting device by this build workflow"
+}

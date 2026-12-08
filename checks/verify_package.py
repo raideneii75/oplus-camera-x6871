@@ -70,10 +70,14 @@ def verify(apk):
                            capture_output=True, text=True)
     if audit.returncode:
         raise RuntimeError(audit.stdout + audit.stderr)
+    tests = {'video_policy': 'VideoPolicyTest', 'video_encoder': 'VideoEncoderTest',
+             'optional_oplus_permissions': 'OplusPermissionTest'}
     subprocess.run(['javac', '--release', '8', '-Xlint:-options', '-cp', str(ROOT / 'helper-classes'),
-                    '-d', str(classes), str(ROOT / 'checks/VideoPolicyTest.java')], check=True)
-    policy = subprocess.run(['java', '-cp', str(classes) + ':' + str(ROOT / 'helper-classes'),
-                             'oplusfix.VideoPolicyTest'], capture_output=True, text=True, check=True)
+                    '-d', str(classes), *[str(ROOT / 'checks' / (test + '.java')) for test in tests.values()]],
+                   check=True)
+    test_results = {key: subprocess.run(
+        ['java', '-cp', str(classes) + ':' + str(ROOT / 'helper-classes'), 'oplusfix.' + test],
+        capture_output=True, text=True, check=True).stdout.strip() for key, test in tests.items()}
     return {'passed': True, 'package': APPLICATION_ID, 'version_code': VERSION_CODE,
             'bytes': apk.stat().st_size, 'sha256': hashlib.file_digest(apk.open('rb'), 'sha256').hexdigest(),
             'zip_crc': True, 'alignment_4': True, 'signature_v3': True, 'certificate_sha256': certificate,
@@ -81,7 +85,7 @@ def verify(apk):
             'manifest_identity_changes': len(changes), 'identity_aliases': len(aliases),
             'java_components_unchanged': True, 'provider_collisions_with_previous_package': [],
             'dex_normalization': 'Omitted ART-default static zero/false/null values (negative float/double zero retained); touching try regions with identical ordered handlers. Instructions and exception coverage are preserved.',
-            'dex_audit': audit.stdout.strip(), 'video_policy': policy.stdout.strip()}
+            'dex_audit': audit.stdout.strip(), **test_results}
 
 
 if __name__ == '__main__':
